@@ -1,0 +1,48 @@
+
+# Setup dan rilis pilot
+
+## Supabase
+
+Gunakan proyek staging dan produksi terpisah. Biarkan skema `bank` di luar daftar **Exposed schemas**. API publik berada di `public` dan hak baca tiap peran diatur dalam migrasi. Terapkan kedua migrasi sesuai urutan nama. Di Supabase CLI lokal, `supabase start` dan `supabase db reset` membangun database sintetis. Jalankan `db reset` hanya pada Supabase lokal untuk pengembangan.
+
+Untuk staging terkelola, jalankan `supabase db push` terhadap proyek staging yang sudah dipilih atau terapkan migrasi melalui proses rilis tim. Jalankan [seed sintetis](../supabase/seed.sql) di staging. Dari **Authentication → Users**, buat empat akun sintetis dengan kata sandi unik dan status email terkonfirmasi, lalu jalankan [pengaitan akun](../supabase/link-staging-accounts.sql). Ganti tanggal sesi melalui SQL editor jika sesi contoh sudah lewat. Di produksi, gunakan katalog, sesi, profil, dan stok awal yang disahkan pengurus. Matikan pendaftaran mandiri jika seluruh akun dibuat pengurus. Kunci klien menggunakan Supabase publishable key. [Dokumentasi Data API](https://supabase.com/docs/guides/api/securing-your-api)
+
+## Build dashboard dan Android
+
+Salin `config/staging.example.json` menjadi `config/staging.json` dan isi URL serta publishable key proyek staging. Untuk produksi gunakan pasangan `production.example.json` dan `production.json`. Jalankan perintah dari `apps/bank_sampah`.
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter build web --release --no-web-resources-cdn --dart-define-from-file=config/staging.json
+flutter build apk --debug --flavor demo
+flutter build apk --release --flavor staging --dart-define-from-file=config/staging.json
+```
+
+Untuk APK rilis, isi salinan `android/key.properties.example` bernama `android/key.properties` dengan keystore milik penanggung jawab. Untuk produksi, gunakan `--flavor production` dengan konfigurasi produksi. Ketiga flavor memiliki ID pemasangan terpisah. [Dokumentasi Flutter Web](https://docs.flutter.dev/deployment/web) · [Dokumentasi Android](https://docs.flutter.dev/deployment/android)
+
+## Portal dan hosting
+
+Ganti isi `apps/portal/config.js` pada artefak staging atau produksi sesuai `config.example.js`. Terapkan mode dan publishable key dari proyek Supabase yang sama dengan dashboard. Unggah isi `apps/portal` untuk proyek Cloudflare Pages portal, dan isi `apps/bank_sampah/build/web` untuk proyek dashboard. Setel URL redirect Auth sesuai domain dashboard. Uji refresh dan buka bukti melalui `/?bukti=<uuid>` dengan dua akun warga berbeda. Halaman dashboard mengirim `noindex` melalui metadata dan header. [Domain Pages](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [Routing Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/)
+
+## Uji lokal
+
+`flutter test` memeriksa normalisasi kuantitas, navigasi peran pada lebar 360 px, dan alur dari pencarian anggota bernama sama sampai struk 2,5 kg muncul di akun warga. `node supabase/tests/run-local.mjs` menjalankan skenario akses, buku transaksi, dan publikasi pada PostgreSQL melalui PGlite. Instal `@electric-sql/pglite` atau atur `BANK_PGLITE_MODULE` dengan path modul. `node supabase/tests/concurrency.mjs` menjalankan U-05 menggunakan paket `pg` dan database PostgreSQL lokal kosong `bank_pilot_test`. Atur `BANK_TEST_DATABASE_URL` jika port berbeda. `node apps/portal/test-browser.mjs` memakai `playwright-core` dan Edge untuk memeriksa portal, termasuk saat API gagal. Tambahkan `--dashboard` sesudah build web untuk memeriksa demo dashboard.
+
+| Skenario | Pemeriksaan lokal 1 Desember 2026 |
+|---|---|
+| U-01 dan U-02 | Uji SQL lulus untuk akses bukti milik sendiri, penolakan antarwarga, dan pengulangan kunci permintaan. |
+| U-03 dan U-04 | Uji SQL lulus untuk stok setelah penjualan, pembayaran sebagian, pelunasan, dan pemisahan periode penerimaan WIB. |
+| U-05 | Dua koneksi PostgreSQL berebut stok 2 kg. Koneksi kedua menunggu penguncian. Satu penjualan tersimpan, koneksi kedua ditolak, dan stok akhir nol. |
+| U-06 | Uji SQL lulus untuk catatan sebelum koreksi, perubahan stok, penolakan pratinjau kedaluwarsa, dan penerbitan revisi. |
+| U-07 | Edge menampilkan portal pada 360, 768, dan 1440 px tanpa geser horizontal. Uji peran anonim memastikan tabel anggota dan fungsi bukti bersifat privat. |
+| U-08 dan U-09 | Uji Flutter dan SQL lulus untuk desimal, riwayat, serta pemilihan dua anggota bernama sama. |
+
+Analyzer Flutter selesai tanpa temuan dan tiga tes Flutter lulus. Build web release membuka Ringkasan dan Stok material saat diuji di Edge. APK debug demo berhasil dibangun. Emulator Pixel 6 berhenti saat boot sehingga pengujian APK di perangkat masih terbuka.
+
+Uji lokal memakai data sintetis dan identitas peran uji. Verifikasi Supabase Auth dan Data API terkelola, kunjungan dari WhatsApp, serta proses lapangan dicatat saat staging tersedia.
+
+## Pemeriksaan pilot
+
+Catat waktu muat portal dan waktu konfirmasi setoran pada jaringan depo, alur pengguna di perangkat sebenarnya, serta selisih terhadap stok fisik dan bukti pembayaran. Siapkan penanggung jawab akun dan cadangan. Uji pemulihan pada proyek terpisah sebelum memasukkan data nyata. Keputusan domain, pemasangan menu RW, dan distribusi APK mengikuti D-05. [Cadangan Supabase](https://supabase.com/docs/guides/platform/backups)

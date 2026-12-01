@@ -1,0 +1,420 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'app/data.dart';
+import 'app/demo.dart';
+import 'app/shell.dart';
+import 'app/theme.dart';
+import 'features/setoran/setoran.dart';
+import 'shared/forms.dart';
+import 'shared/ui.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const url = String.fromEnvironment('SUPABASE_URL');
+  const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  final uri = Uri.tryParse(url);
+  final reachesBackend =
+      uri != null &&
+      uri.host.isNotEmpty &&
+      (uri.scheme == 'https' ||
+          (appEnvironment == 'staging' &&
+              uri.scheme == 'http' &&
+              const ['localhost', '127.0.0.1', '10.0.2.2'].contains(uri.host)));
+  final valid =
+      appEnvironment == 'demo' ||
+      (const ['staging', 'production'].contains(appEnvironment) &&
+          reachesBackend &&
+          key.startsWith('sb_publishable_'));
+  if (!valid) {
+    runApp(
+      MaterialApp(
+        theme: bankTheme(),
+        home: const Scaffold(
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Konfigurasi lingkungan Bank Sampah belum lengkap.'),
+            ),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
+  final BankStore store;
+  if (appEnvironment == 'demo') {
+    store = DemoStore();
+  } else {
+    await Supabase.initialize(url: url, publishableKey: key);
+    store = SupabaseStore(Supabase.instance.client);
+  }
+  runApp(
+    ProviderScope(
+      overrides: [storeProvider.overrideWithValue(store)],
+      child: const BankApp(),
+    ),
+  );
+}
+
+class BankApp extends StatelessWidget {
+  const BankApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Bank Sampah Klasik',
+    debugShowCheckedModeBanner: false,
+    theme: bankTheme(),
+    locale: const Locale('id', 'ID'),
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: const [Locale('id', 'ID')],
+    home: const AccessGate(),
+  );
+}
+
+class AccessGate extends ConsumerStatefulWidget {
+  const AccessGate({super.key});
+  @override
+  ConsumerState<AccessGate> createState() => _AccessGateState();
+}
+
+class _AccessGateState extends ConsumerState<AccessGate> {
+  final email = TextEditingController(), password = TextEditingController();
+  final form = GlobalKey<FormState>();
+  late final StreamSubscription<void> subscription;
+  Data? profile;
+  String? error;
+  bool busy = true, hidePassword = true, consumedLink = false;
+  BankStore get store => ref.read(storeProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    subscription = store.signedOut.listen((_) {
+      if (!mounted || profile == null) return;
+      final previous = str(profile!['id']);
+      unawaited(clearDraft(previous).catchError((Object _) {}));
+      setState(() {
+        profile = null;
+        error = null;
+      });
+      ref.invalidate(readProvider);
+    });
+    authenticate(() => store.restore());
+  }
+
+  Future<void> authenticate(Future<Data?> Function() login) async {
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final result = await login();
+      if (!mounted) return;
+      password.clear();
+      ref.invalidate(readProvider);
+      setState(() => profile = result);
+      final deepLink = kIsWeb && !consumedLink
+          ? Uri.base.queryParameters['bukti']
+          : null;
+      if (result != null && deepLink != null && deepLink.isNotEmpty) {
+        consumedLink = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            openReceipt(
+              context,
+              deepLink,
+              canCorrect: result['peran'] == 'petugas',
+            );
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => error = errorMessage(e));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> signOut() async {
+    final previous = profile;
+    setState(() {
+      profile = null;
+      busy = true;
+      error = null;
+    });
+    ref.invalidate(readProvider);
+    try {
+      await store.signOut(previous);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => error =
+              'Keluar belum dikonfirmasi. Coba masuk untuk memeriksa sesi.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    subscription.cancel();
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final active = profile;
+    if (active != null) {
+      return BankShell(
+        key: ValueKey(active['id']),
+        profile: active,
+        signOut: signOut,
+      );
+    }
+    final simulation = store.demo;
+    final login = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Align(alignment: Alignment.centerLeft, child: Brand()),
+        const SizedBox(height: 27),
+        Text(
+          simulation ? 'Pilih akses simulasi' : 'Masuk ke akun Anda',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          simulation
+              ? 'Coba alur warga, petugas, dan bendahara dengan data contoh.'
+              : 'Gunakan email dan kata sandi yang diaktifkan pengurus RW XI.',
+          style: const TextStyle(color: muted),
+        ),
+        const SizedBox(height: 18),
+        if (error != null) ...[
+          FeedbackLine(error!, error: true),
+          const SizedBox(height: 14),
+        ],
+        if (simulation)
+          for (final (role, label, purpose, icon) in [
+            (
+              'bendahara',
+              'Bendahara',
+              'Kelola stok, penjualan, dan laporan',
+              LucideIcons.layoutDashboard,
+            ),
+            (
+              'petugas',
+              'Petugas timbang',
+              'Catat hasil timbang dan terbitkan bukti',
+              LucideIcons.scale,
+            ),
+            (
+              'warga',
+              'Warga',
+              'Lihat jadwal dan riwayat setoran',
+              LucideIcons.userRound,
+            ),
+          ]) ...[
+            Panel(
+              padding: const EdgeInsets.all(3),
+              child: EntryTile(
+                icon: icon,
+                title: label,
+                subtitle: purpose,
+                onTap: busy
+                    ? null
+                    : () => authenticate(() => store.signIn(role, '')),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ]
+        else
+          Form(
+            key: form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                field(
+                  'Email',
+                  email,
+                  keyboard: TextInputType.emailAddress,
+                  validate: (v) =>
+                      str(v).contains('@') ? null : 'Masukkan alamat email.',
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: password,
+                  obscureText: hidePassword,
+                  validator: requiredText,
+                  decoration: InputDecoration(
+                    labelText: 'Kata sandi',
+                    suffixIcon: IconButton(
+                      tooltip: hidePassword
+                          ? 'Tampilkan kata sandi'
+                          : 'Sembunyikan kata sandi',
+                      icon: Icon(
+                        hidePassword ? LucideIcons.eye : LucideIcons.eyeOff,
+                      ),
+                      onPressed: () =>
+                          setState(() => hidePassword = !hidePassword),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          if (form.currentState!.validate()) {
+                            authenticate(
+                              () => store.signIn(email.text, password.text),
+                            );
+                          }
+                        },
+                  child: Text(busy ? 'Memeriksa sesi…' : 'Masuk'),
+                ),
+                const SizedBox(height: 11),
+                const Text(
+                  'Untuk aktivasi atau pemulihan akun, hubungi pengurus RW XI.',
+                  style: TextStyle(color: muted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        if (portalUrl.isNotEmpty)
+          TextButton(
+            onPressed: () => openWeb(context, portalUrl),
+            child: const Text('Buka portal warga'),
+          ),
+      ],
+    );
+    return Scaffold(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, size) {
+            final wide = size.maxWidth >= 860;
+            return Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(wide ? 36 : 18),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1100),
+                  child: wide
+                      ? Row(
+                          children: [
+                            Expanded(
+                              child: Container(
+                                height: 570,
+                                padding: const EdgeInsets.all(34),
+                                decoration: BoxDecoration(
+                                  color: forestDark,
+                                  borderRadius: BorderRadius.circular(19),
+                                ),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    const Positioned(
+                                      right: -105,
+                                      top: -88,
+                                      child: Orbit(size: 360),
+                                    ),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Brand(inverse: true),
+                                        const Spacer(),
+                                        const IconTile(
+                                          LucideIcons.leaf,
+                                          background: Color(0xFF246343),
+                                          color: leaf,
+                                          size: 55,
+                                        ),
+                                        const SizedBox(height: 17),
+                                        const Text(
+                                          'Dari setoran\njadi dampak.',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 43,
+                                            letterSpacing: -2,
+                                            fontWeight: FontWeight.w800,
+                                            height: 1.12,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 13),
+                                        const Text(
+                                          'Layanan Bank Sampah Vila Bukit Tidar untuk warga, petugas timbang, dan pengurus.',
+                                          style: TextStyle(
+                                            color: Color(0xFFC9E6D1),
+                                            fontSize: 15,
+                                            height: 1.65,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 22),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 38),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.all(13),
+                                child: login,
+                              ),
+                            ),
+                          ],
+                        )
+                      : ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 460),
+                          child: login,
+                        ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class Orbit extends StatelessWidget {
+  const Orbit({super.key, required this.size});
+  final double size;
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          for (var i = 0; i < 6; i++)
+            Container(
+              width: size - i * 31,
+              height: size - i * 31,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFF397A54)),
+              ),
+            ),
+          Icon(
+            LucideIcons.recycle,
+            size: size * .23,
+            color: const Color(0xFF5BA974),
+          ),
+        ],
+      ),
+    ),
+  );
+}

@@ -1,0 +1,96 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bank Sampah Klasik · RW XI Merjosari</title>
+  <meta name="description" content="Lihat jadwal timbang, daftar material yang diterima, dan laporan terbit Bank Sampah Klasik Vila Bukit Tidar, RW XI Merjosari.">
+  <meta property="og:title" content="Bank Sampah Klasik · RW XI Merjosari">
+  <meta property="og:description" content="Cek jadwal timbang, material yang diterima, dan laporan kegiatan Bank Sampah Klasik.">
+  <meta name="theme-color" content="#f8fafc">
+  <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/PlusJakartaSans.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="portal.css">
+  <script src="config.js" defer></script>
+  <script src="portal.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#utama">Langsung ke konten</a>
+  <header class="top">
+    <div class="frame header-inner">
+      <a class="brand" href="#utama">
+        <img src="assets/brand.svg" alt="" width="44" height="44">
+        <span><strong>Bank Sampah Klasik</strong><small>RW XI · Merjosari</small></span>
+      </a>
+      <nav class="nav" aria-label="Menu utama">
+        <a href="#jadwal">Jadwal</a>
+        <a href="#material">Material</a>
+        <a href="#laporan">Laporan</a>
+        <a href="#berita">Berita</a>
+      </nav>
+      <a class="official" href="https://rw11merjosari.org/">Situs RW XI</a>
+    </div>
+  </header>
+
+  <main id="utama" tabindex="-1" class="frame">
+    <section class="hero" aria-labelledby="judul">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> VILA BUKIT TIDAR · RW XI</p>
+        <h1 id="judul">Pilah dari rumah.<br><em>Setor ke depo.</em></h1>
+        <p class="intro">Cek jadwal timbang, siapkan material yang diterima, dan lihat hasil pengelolaan sampah warga Vila Bukit Tidar.</p>
+        <div class="actions">
+          <a class="button" href="#jadwal"><svg aria-hidden="true"><use href="assets/icons.svg#calendar"/></svg>Lihat jadwal timbang</a>
+          <a class="button outline" href="#material">Material diterima</a>
+        </div>
+      </div>
+      <figure class="hero-image">
+        <img src="assets/depo.webp" alt="Ilustrasi tangan memilah botol plastik dan kardus ke dalam keranjang hijau" width="1200" height="800" fetchpriority="high">
+        <figcaption>Ilustrasi pemilahan material</figcaption>
+      </figure>
+    </section>
+
+    <p id="simulation" class="environment" hidden>Data simulasi untuk uji coba layanan.</p>
+
+    <div class="practical">
+      <section id="jadwal" class="card" aria-labelledby="jadwal-heading">
+        <div class="section-title"><span class="icon"><svg aria-hidden="true"><use href="assets/icons.svg#calendar"/></svg></span>
+          <h2 id="jadwal-heading">Jadwal timbang</h2>
+        </div>
+        <div id="schedule-data" class="live" aria-live="polite"><p>Memuat jadwal…</p></div>
+      </section>
+      <section id="material" class="card" aria-labelledby="material-heading">
+        <div class="section-title"><span class="icon"><svg aria-hidden="true"><use href="assets/icons.svg#recycle"/></svg></span>
+          <h2 id="material-heading">Material diterima</h2>
+        </div>
+        <div id="materials-data" class="live" aria-live="polite"><p>Memuat material…</p></div>
+      </section>
+    </div>
+
+    <section id="laporan" class="section" aria-labelledby="laporan-heading">
+      <div class="section-title"><span class="icon"><svg aria-hidden="true"><use href="assets/icons.svg#chart"/></svg></span>
+        <h2 id="laporan-heading">Laporan kegiatan</h2>
+      </div>
+      <div id="reports-data" class="card live" aria-live="polite"><p>Memuat laporan terbit…</p></div>
+    </section>
+
+    <section id="berita" class="section" aria-labelledby="berita-heading">
+      <div class="section-title"><span class="icon"><svg aria-hidden="true"><use href="assets/icons.svg#news"/></svg></span>
+        <h2 id="berita-heading">Berita RW</h2>
+      </div>
+      <div id="news-data" class="card live" aria-live="polite"><p>Memuat berita…</p></div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="frame footer-inner">
+      <a class="brand" href="#utama">
+        <img src="assets/brand.svg" alt="" width="44" height="44">
+        <span><strong>Bank Sampah Klasik</strong><small>Vila Bukit Tidar · RW XI Kelurahan Merjosari</small></span>
+      </a>
+      <a href="https://rw11merjosari.org/">Situs resmi RW XI</a>
+    </div>
+  </footer>
+  <noscript><p class="frame">Aktifkan JavaScript untuk memuat jadwal timbang dan laporan terbit.</p></noscript>
+</body>
+</html>

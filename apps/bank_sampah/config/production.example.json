@@ -1,0 +1,6 @@
+{
+  "SUPABASE_URL": "https://PROJECT_REF.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_EXAMPLE",
+  "APP_ENV": "production",
+  "PUBLIC_PORTAL_URL": "https://banksampah.rw11merjosari.org"
+}

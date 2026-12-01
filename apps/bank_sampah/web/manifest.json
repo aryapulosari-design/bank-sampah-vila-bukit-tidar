@@ -1,0 +1,13 @@
+
+{
+  "name": "Bank Sampah Klasik",
+  "short_name": "Bank Sampah",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#14532d",
+  "description": "Aplikasi Bank Sampah Klasik RW XI Merjosari.",
+  "icons": [
+    { "src": "brand.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

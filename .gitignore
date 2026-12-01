@@ -1,0 +1,10 @@
+apps/bank_sampah/config/staging.json
+apps/bank_sampah/config/production.json
+apps/bank_sampah/android/key.properties
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/

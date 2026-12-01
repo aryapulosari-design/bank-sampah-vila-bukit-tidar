@@ -1,0 +1,7 @@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="calendar" viewBox="0 0 24 24"><path d="M8 2v4m8-4v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 15h2m4 0h2m-8 4h2"/></symbol>
+  <symbol id="recycle" viewBox="0 0 24 24"><path d="M7 18H4.76a1.76 1.76 0 0 1-1.52-2.64l2.79-4.84M11 18h6.6a1.76 1.76 0 0 0 1.52-2.64l-.92-1.6M11 18l2-2m-2 2 2 2M7 7l2.05-3.57a2 2 0 0 1 3.46 0l2.6 4.5M4 11l2.5-.67.67 2.5M15.1 8.2l.68-2.5m-.68 2.5-2.5-.67"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16M8 16v-4m5 4V8m5 8V4"/></symbol>
+  <symbol id="news" viewBox="0 0 24 24"><path d="M4 22h15a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v16a2 2 0 1 1-4 0v-9a2 2 0 0 1 2-2h2m4-3h6m-6 4h6m-6 4h6m-6 4h3"/></symbol>
+</svg>
