@@ -9,6 +9,22 @@ Untuk staging terkelola, jalankan `supabase db push` terhadap proyek staging yan
 
 ## Build dashboard dan Android
 
+Pasang Rust stable. Dari direktori repositori, siapkan target dan buat modul WebAssembly dasbor serta library tes Flutter.
+
+```powershell
+rustup target add wasm32-unknown-unknown
+.\apps\bank_sampah\build-rust.ps1 -Platform Web,Host
+```
+
+Untuk APK, pasang Android NDK 28.2.13676358 lewat Android SDK Manager dan siapkan ketiga target arsitektur.
+
+```powershell
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+.\apps\bank_sampah\build-rust.ps1 -Platform Android
+```
+
+Skrip memakai NDK dari Android SDK atau `ANDROID_NDK_HOME` bila disetel. Dasbor memuat `bank_sampah_core.wasm` dari folder web. APK memuat library Rust yang sesuai dengan arsitektur perangkat. Jalankan ulang build Rust setelah perubahan di `crates/bank_sampah_core`.
+
 Salin `config/staging.example.json` menjadi `config/staging.json` dan isi URL serta publishable key proyek staging. Untuk produksi gunakan pasangan `production.example.json` dan `production.json`. Jalankan perintah dari `apps/bank_sampah`.
 
 ```powershell
@@ -24,11 +40,23 @@ Untuk APK rilis, isi salinan `android/key.properties.example` bernama `android/k
 
 ## Portal dan hosting
 
-Ganti isi `apps/portal/config.js` pada artefak staging atau produksi sesuai `config.example.js`. Terapkan mode dan publishable key dari proyek Supabase yang sama dengan dashboard. Unggah isi `apps/portal` untuk proyek Cloudflare Pages portal, dan isi `apps/bank_sampah/build/web` untuk proyek dashboard. Setel URL redirect Auth sesuai domain dashboard. Uji refresh dan buka bukti melalui `/?bukti=<uuid>` dengan dua akun warga berbeda. Halaman dashboard mengirim `noindex` melalui metadata dan header. [Domain Pages](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [Routing Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/)
+Pasang Rust stable dan CLI WebAssembly. Dari direktori repositori, siapkan alat build dan jalankan build demo.
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+.\apps\portal\build.ps1
+```
+
+Untuk staging, salin `apps/portal/config.example.json` ke `apps/portal/config.staging.json`. Isi URL dan publishable key proyek Supabase yang sama dengan dashboard, lalu jalankan `.\apps\portal\build.ps1 -Config apps/portal/config.staging.json`. Untuk produksi, gunakan `config.production.json` dengan mode `production` dan konfigurasi proyek produksi.
+
+Unggah isi `apps/portal/dist` untuk proyek Cloudflare Pages portal, dan isi `apps/bank_sampah/build/web` untuk proyek dashboard. Folder portal berisi HTML/CSS, artefak WebAssembly, penghubung browser hasil build, dan konfigurasi publik. Setel URL redirect Auth sesuai domain dashboard. Uji refresh dan buka bukti melalui `/?bukti=<uuid>` dengan dua akun warga berbeda. Halaman dashboard mengirim `noindex` melalui metadata dan header. [Domain Pages](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [Routing Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/)
 
 ## Uji lokal
 
-`flutter test` memeriksa normalisasi kuantitas, navigasi peran pada lebar 360 px, dan alur dari pencarian anggota bernama sama sampai struk 2,5 kg muncul di akun warga. `node supabase/tests/run-local.mjs` menjalankan skenario akses, buku transaksi, dan publikasi pada PostgreSQL melalui PGlite. Instal `@electric-sql/pglite` atau atur `BANK_PGLITE_MODULE` dengan path modul. `node supabase/tests/concurrency.mjs` menjalankan U-05 menggunakan paket `pg` dan database PostgreSQL lokal kosong `bank_pilot_test`. Atur `BANK_TEST_DATABASE_URL` jika port berbeda. `node apps/portal/test-browser.mjs` memakai `playwright-core` dan Edge untuk memeriksa portal, termasuk saat API gagal. Tambahkan `--dashboard` sesudah build web untuk memeriksa demo dashboard.
+`flutter test` memeriksa normalisasi kuantitas, navigasi peran pada lebar 360 px, dan alur dari pencarian anggota bernama sama sampai struk 2,5 kg muncul di akun warga. `node supabase/tests/run-local.mjs` menjalankan skenario akses, buku transaksi, dan publikasi pada PostgreSQL melalui PGlite. Instal `@electric-sql/pglite` atau atur `BANK_PGLITE_MODULE` dengan path modul. `node supabase/tests/concurrency.mjs` menjalankan U-05 menggunakan paket `pg` dan database PostgreSQL lokal kosong `bank_pilot_test`. Atur `BANK_TEST_DATABASE_URL` jika port berbeda.
+
+`cargo test --locked --features bridge --manifest-path crates/bank_sampah_core/Cargo.toml` memeriksa validasi berat, perhitungan rupiah, dan keamanan format CSV. Sesudah build demo portal, `node apps/portal/test-browser.mjs` memakai `playwright-core` dan Edge untuk memeriksa muat WebAssembly, jadwal, pergantian periode laporan, dan percobaan ulang setelah API gagal. Tambahkan `--dashboard` sesudah build web Flutter untuk memeriksa pemuatan pustaka Rust dan alur bendahara.
 
 | Skenario | Pemeriksaan lokal 1 Desember 2026 |
 |---|---|

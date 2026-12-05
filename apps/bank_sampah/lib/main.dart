@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/data.dart';
 import 'app/demo.dart';
+import 'app/rust_core.dart';
 import 'app/shell.dart';
 import 'app/theme.dart';
 import 'features/setoran/setoran.dart';
@@ -33,19 +34,14 @@ Future<void> main() async {
           reachesBackend &&
           key.startsWith('sb_publishable_'));
   if (!valid) {
-    runApp(
-      MaterialApp(
-        theme: bankTheme(),
-        home: const Scaffold(
-          body: Center(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('Konfigurasi lingkungan Bank Sampah belum lengkap.'),
-            ),
-          ),
-        ),
-      ),
-    );
+    startupError('Konfigurasi lingkungan Bank Sampah belum lengkap.');
+    return;
+  }
+  try {
+    await initializeRustCore();
+  } catch (error) {
+    debugPrint('Modul Rust gagal dimuat: $error');
+    startupError('Modul Bank Sampah belum bisa dimuat. Buka ulang aplikasi.');
     return;
   }
   final BankStore store;
@@ -62,6 +58,17 @@ Future<void> main() async {
     ),
   );
 }
+
+void startupError(String message) => runApp(
+  MaterialApp(
+    theme: bankTheme(),
+    home: Scaffold(
+      body: Center(
+        child: Padding(padding: const EdgeInsets.all(24), child: Text(message)),
+      ),
+    ),
+  ),
+);
 
 class BankApp extends StatelessWidget {
   const BankApp({super.key});

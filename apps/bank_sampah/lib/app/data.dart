@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'rust_core.dart';
+
 typedef Data = Map<String, dynamic>;
 typedef Query = ({String source, String? filter, int start});
 const pageSize = 50;
@@ -120,29 +122,18 @@ String str(dynamic value) => value?.toString() ?? '';
 Query query(String source, {String? filter, int start = 0}) =>
     (source: source, filter: filter, start: start);
 
-String? normalizeQuantity(String raw, int precision, {bool allowZero = false}) {
-  final value = raw.trim().replaceAll(',', '.');
-  if (!RegExp(r'^[0-9]{1,11}(\.[0-9]{1,3})?$').hasMatch(value)) return null;
-  final parts = value.split('.');
-  if (parts.length == 2 &&
-      parts.last.replaceFirst(RegExp(r'0+$'), '').length > precision) {
-    return null;
-  }
-  return allowZero || double.parse(value) > 0 ? value : null;
-}
+String? normalizeQuantity(
+  String raw,
+  int precision, {
+  bool allowZero = false,
+}) => rustCore<String?>('normalize', {
+  'value': raw,
+  'precision': precision,
+  'allow_zero': allowZero,
+});
 
-String quantity(dynamic value) {
-  final parts = str(value).split('.');
-  final whole = parts.first.isEmpty ? '0' : parts.first;
-  final fraction = parts.length > 1
-      ? parts.last.replaceFirst(RegExp(r'0+$'), '')
-      : '';
-  final grouped = whole.replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (_) => '.',
-  );
-  return fraction.isEmpty ? grouped : '$grouped,$fraction';
-}
+String quantity(dynamic value) =>
+    rustCore<String>('format', {'value': str(value)});
 
 String rupiah(dynamic value) => 'Rp${quantity(value ?? 0)}';
 String two(int n) => n.toString().padLeft(2, '0');

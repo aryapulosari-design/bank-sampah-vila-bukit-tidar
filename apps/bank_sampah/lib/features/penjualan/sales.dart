@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/data.dart';
+import '../../app/rust_core.dart';
 import '../../app/theme.dart';
 import '../../shared/forms.dart';
 import '../../shared/ui.dart';
@@ -247,10 +248,12 @@ class _SalesPageState extends State<SalesPage> {
             validate: (value) {
               final error = positiveMoney(value);
               if (error != null) return error;
-              return BigInt.parse(value!.trim()) >
-                      BigInt.parse(str(sale['sisa_tagihan']))
-                  ? 'Nominal melebihi sisa tagihan.'
-                  : null;
+              return rustCore<bool>('payment_fits', {
+                    'value': value,
+                    'remaining': str(sale['sisa_tagihan']),
+                  })
+                  ? null
+                  : 'Nominal melebihi sisa tagihan.';
             },
           ),
           const SizedBox(height: 12),

@@ -144,10 +144,11 @@ Satu proyek Flutter menghasilkan aplikasi Android dan berkas web. Android membuk
 
 | Pilihan | Cara menggunakannya |
 |---|---|
-| Flutter dan Dart | Bagikan model transaksi, formulir, format angka, dan tema. Buat susunan layar berdasarkan peran dan lebar layar. |
+| Flutter dan Dart | Bagikan formulir, navigasi, dan tema. Buat susunan layar berdasarkan peran dan lebar layar. |
+| Inti Rust | Validasi berat dan rupiah, hitung nilai transaksi simulasi, format angka, dan susun CSV. Kompilasi sebagai WebAssembly untuk dasbor dan library native untuk Android. |
 | Riverpod | Simpan status sesi akun, filter periode, data yang sedang dimuat dan draf form. Muat ulang stok serta riwayat setelah transaksi disahkan. |
 | Supabase Auth, PostgreSQL, Data API dan fungsi transaksi | Auth mengidentifikasi akun. Kebijakan akses baris membatasi data yang dapat dibaca. Satu fungsi server mengesahkan seluruh bagian transaksi secara atomik. |
-| Portal HTML dan CSS | Gunakan fasilitas halaman situs RW bila tersedia. Jika hanya bisa memasang tautan, taruh portal HTML pada proyek Pages tersendiri. Data publik berasal dari kalender terbit dan ringkasan terbit. |
+| Portal HTML, CSS, dan Rust | Kompilasi Rust ke WebAssembly dan unggah artefak statis ke proyek Pages portal. Situs RW dapat menautkan portal. Data publik berasal dari jadwal dan ringkasan terbit. |
 | Hosting | Usulan pilot: Cloudflare Pages dengan dua proyek terpisah untuk dashboard dan portal, Supabase terkelola untuk backend. Distribusikan APK bertanda tangan ke peserta pilot. Pilih domain, pemilik akun, anggaran dan distribusi lebih luas bersama pengurus. |
 
 **Cache dan koneksi.** Cache katalog material selama sesi dan tandai waktu pembaruan laporan publik. Setelah login berganti atau logout, bersihkan cache pribadi dan draf pengguna sebelumnya. Simpan draf timbang di perangkat selama permintaan belum terkonfirmasi, dengan ID permintaan tetap. Sesudah aplikasi dibuka kembali, cek status transaksi sebelum mengirim ulang. Simpan bukti resmi setelah server membalas. Sinkronisasi banyak transaksi offline perlu keputusan D-04.
@@ -263,7 +264,7 @@ Contoh hasil yang diringkas: {"id":"s-1","nomor_bukti":"BS-0001","waktu":"2026-1
 ### Dari lokal ke staging
 1. Siapkan proyek Supabase staging dan data sintetis. Terapkan migrasi, RLS, katalog contoh dan akun uji tiap peran. Gunakan proyek produksi terpisah untuk warga sebenarnya.
 2. Siapkan konfigurasi publik per lingkungan sesuai blueprint. Simpan kredensial migrasi, token deploy dan kunci tanda tangan di pengelola secret. Untuk proses lokal gunakan file konfigurasi yang diabaikan Git.
-3. Build dashboard dari direktori aplikasi dengan Flutter SDK yang versinya dikunci di repo: flutter build web --release --dart-define-from-file=config/staging.json. Publikasikan isi build/web sebagai root proyek dashboard staging. Portal HTML menjadi root proyek portal staging. Untuk pilot, build lokal/CI dan unggah hasil jadi ke Pages. Cara ini tidak bergantung pada Flutter terpasang di server hosting.
+3. Build dashboard dengan Flutter SDK yang versinya dikunci di repo dan build portal Rust dengan konfigurasi staging. Unggah `apps/bank_sampah/build/web` ke proyek dashboard dan `apps/portal/dist` ke proyek portal. [Panduan rilis](docs/RILIS.md)
 4. Gunakan alamat pages.dev staging untuk uji. Konfigurasikan URL redirect login sesuai alamat lingkungan. Jika memakai URL dashboard berbasis path, uji refresh dan buka langsung halaman internal agar fallback SPA bekerja. Folder aset yang hilang harus terdeteksi saat uji build.
 5. Untuk pilot Android, atur signing rilis terlebih dahulu, lalu flutter build apk --release --dart-define-from-file=config/staging.json. Pasang pada HP uji dan cocokkan transaksi dengan dashboard staging.
 

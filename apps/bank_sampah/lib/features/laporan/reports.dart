@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/data.dart';
+import '../../app/rust_core.dart';
 import '../../app/theme.dart';
 import '../../shared/forms.dart';
 import '../../shared/ui.dart';
@@ -226,34 +227,8 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
   }
 
   Future<void> download(BuildContext context, Data preview) async {
-    final a = asData(preview['agregat']);
-    final report = <List<dynamic>>[
-      ['Periode', preview['periode']],
-      ['Total setoran', a['total_setoran']],
-      ['Nilai penjualan (Rp)', a['nilai_penjualan']],
-      ['Penerimaan (Rp)', a['penerimaan']],
-      ['Material', 'Satuan', 'Setoran'],
-      for (final r in rows(a['material']))
-        [r['nama'], r['satuan'], r['jumlah']],
-      if (a['stok'] != null) ...[
-        ['Material', 'Satuan', 'Stok awal periode', 'Stok akhir periode'],
-        for (final r in rows(a['stok']))
-          [r['nama'], r['satuan'], r['awal'], r['akhir']],
-      ],
-    ];
-    String cell(dynamic raw) {
-      final value = str(raw);
-      final safe =
-          RegExp(r'^\s*[=+@-]').hasMatch(value) &&
-              !RegExp(r'^-\d+(\.\d+)?$').hasMatch(value)
-          ? "'$value"
-          : value;
-      return '"${safe.replaceAll('"', '""')}"';
-    }
-
-    final csv =
-        '\uFEFF${report.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n';
     try {
+      final csv = rustCore<String>('report_csv', {'report': preview});
       await FileSaver.instance.saveFile(
         name: 'rekap-${preview['periode']}',
         bytes: Uint8List.fromList(utf8.encode(csv)),

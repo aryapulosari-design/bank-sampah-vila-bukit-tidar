@@ -1,0 +1,37 @@
+{
+  "jadwal_publik": [
+    {
+      "lokasi": "Depo Vila Bukit Tidar",
+      "kontak_resmi": "Sekretariat RW XI",
+      "status": "terjadwal"
+    }
+  ],
+  "material_publik": [
+    { "nama": "Botol PET", "satuan": "kg" },
+    { "nama": "Kardus", "satuan": "kg" },
+    { "nama": "Kertas campur", "satuan": "kg" },
+    { "nama": "Minyak jelantah", "satuan": "liter" }
+  ],
+  "laporan_publik": [
+    {
+      "revisi": 1,
+      "agregat": {
+        "total_setoran": 24,
+        "penerimaan": "185000",
+        "nilai_penjualan": "240000",
+        "material": [
+          { "nama": "Botol PET", "satuan": "kg", "jumlah": "38.5" },
+          { "nama": "Kardus", "satuan": "kg", "jumlah": "67" },
+          { "nama": "Minyak jelantah", "satuan": "liter", "jumlah": "15" }
+        ]
+      }
+    }
+  ],
+  "berita_publik": [
+    {
+      "judul": "RW XI Merjosari dan Human Roots bekerja sama untuk pengelolaan sampah",
+      "tanggal": "2026-01-23",
+      "url": "https://rw11merjosari.org/2026/01/23/rw-xi-merjosari-teken-mou-dengan-human-roots-wujudkan-kemandirian-ekonomi-dan-lingkungan-berkelanjutan/"
+    }
+  ]
+}

@@ -8,3 +8,10 @@ apps/bank_sampah/android/key.properties
 !.env.example
 supabase/.temp/
 supabase/.branches/
+apps/portal/target/
+apps/portal/dist/
+apps/portal/config.staging.json
+apps/portal/config.production.json
+crates/bank_sampah_core/target/
+apps/bank_sampah/web/bank_sampah_core.wasm
+apps/bank_sampah/android/app/src/main/jniLibs/*/libbank_sampah_core.so

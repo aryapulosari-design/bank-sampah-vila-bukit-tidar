@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app/data.dart';
+import '../app/rust_core.dart';
 import '../app/theme.dart';
 
 class Brand extends StatelessWidget {
@@ -407,11 +408,7 @@ Future<void> openWeb(BuildContext context, String link) async {
 
 String? requiredText(String? value) =>
     str(value).trim().isEmpty ? 'Wajib diisi.' : null;
-String? positiveMoney(String? value) {
-  final number = str(value).trim();
-  if (!RegExp(r'^\d{1,16}$').hasMatch(number) ||
-      BigInt.parse(number) <= BigInt.zero) {
-    return 'Isi rupiah positif tanpa pemisah.';
-  }
-  return null;
-}
+String? positiveMoney(String? value) =>
+    rustCore<bool>('positive_money', {'value': str(value)})
+    ? null
+    : 'Isi rupiah positif tanpa pemisah.';

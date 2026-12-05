@@ -5,16 +5,30 @@ Layanan warga, petugas timbang, dan bendahara Vila Bukit Tidar, RW XI Kelurahan 
 
 ## Jalankan simulasi
 
-**Flutter.** Gunakan Flutter 3.47.2 dari kanal stable, lalu jalankan perintah berikut dari `apps/bank_sampah`.
+**Flutter.** Gunakan Flutter 3.47.2 dari kanal stable. Dari direktori repositori, siapkan Rust dan bangun modul aplikasi. [Panduan rilis](docs/RILIS.md)
+
+```powershell
+rustup target add wasm32-unknown-unknown
+.\apps\bank_sampah\build-rust.ps1
+```
+
+Jalankan perintah berikut dari `apps/bank_sampah`.
 
 ```powershell
 flutter pub get
 flutter run -d edge
 ```
 
-Untuk Android, jalankan `flutter run --flavor demo -d <id-perangkat>` dari direktori yang sama. Pilih peran Bendahara, Petugas timbang, atau Warga. Hasil simulasi tersedia ketika berganti peran dalam aplikasi yang sama. Saat proses aplikasi ditutup, simulasi kembali ke data awal.
+Untuk Android, siapkan library Rust Android sesuai panduan rilis, lalu jalankan `flutter run --flavor demo -d <id-perangkat>` dari direktori yang sama. Pilih peran Bendahara, Petugas timbang, atau Warga. Hasil simulasi tersedia ketika berganti peran dalam aplikasi yang sama. Saat proses aplikasi ditutup, simulasi kembali ke data awal.
 
-**Portal warga.** Dari direktori repositori, layani folder `apps/portal` dengan server statis, misalnya `python -m http.server 8210 --directory apps/portal`. Buka `http://localhost:8210`. Portal demo menampilkan contoh jadwal, katalog, hasil kegiatan, dan berita.
+**Portal warga.** Siapkan toolchain Rust sesuai [panduan rilis](docs/RILIS.md), lalu jalankan dari direktori repositori.
+
+```powershell
+.\apps\portal\build.ps1
+python -m http.server 8210 --bind 127.0.0.1 --directory apps/portal/dist
+```
+
+Buka `http://localhost:8210`. Portal demo menampilkan contoh jadwal, katalog, hasil kegiatan, dan berita dari modul Rust yang dikompilasi ke WebAssembly.
 
 ## Coba satu siklus
 

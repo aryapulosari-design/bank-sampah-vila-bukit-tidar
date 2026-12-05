@@ -152,68 +152,72 @@ class _DepositPageState extends ConsumerState<DepositPage> {
   }
 
   Future<void> submit(List<Data> catalog) async {
-    if (busy) return;
-    if (pending == null) {
-      if (!(form.currentState?.validate() ?? false) ||
-          (kind == 'perorangan' ? member == null : rt == null) ||
-          !sessions.any((s) => s['id'] == session)) {
-        setState(
-          () => message =
-              'Periksa sesi, asal setoran, dan jumlah pada setiap material.',
-        );
-        return;
-      }
-      final approved = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Periksa setoran'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  kind == 'perorangan'
-                      ? '${member!['nama']} · RT ${member!['rt']} · ${member!['nomor']}'
-                      : 'Kolektif RT ${rows(widget.profile['rt_list']).firstWhere((r) => r['id'] == rt)['nomor']}',
-                ),
-                const SizedBox(height: 10),
-                for (final entry in entries)
-                  Text(
-                    '${catalog.firstWhere((m) => m['id'] == entry.material)['nama']} · ${entry.weight.text} ${catalog.firstWhere((m) => m['id'] == entry.material)['satuan']}',
-                  ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Kembali'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Simpan setoran'),
-            ),
-          ],
-        ),
+    if (busy || pending != null) return;
+    if (!(form.currentState?.validate() ?? false) ||
+        (kind == 'perorangan' ? member == null : rt == null) ||
+        !sessions.any((s) => s['id'] == session)) {
+      setState(
+        () => message =
+            'Periksa sesi, asal setoran, dan jumlah pada setiap material.',
       );
-      if (!mounted || approved != true || busy) return;
-      pending = {
-        'kunci': key,
-        'sesi': session,
-        'asal': kind,
-        'rt': kind == 'kolektif' ? rt : null,
-        'anggota': kind == 'perorangan' ? member!['id'] : null,
-        'baris': entries
-            .map(
-              (e) => {
-                'material': e.material,
-                'jumlah': e.weight.text.trim().replaceAll(',', '.'),
-              },
-            )
-            .toList(),
-      };
+      return;
     }
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Periksa setoran'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                kind == 'perorangan'
+                    ? '${member!['nama']} · RT ${member!['rt']} · ${member!['nomor']}'
+                    : 'Kolektif RT ${rows(widget.profile['rt_list']).firstWhere((r) => r['id'] == rt)['nomor']}',
+              ),
+              const SizedBox(height: 10),
+              for (final entry in entries)
+                Text(
+                  '${catalog.firstWhere((m) => m['id'] == entry.material)['nama']} · ${entry.weight.text} ${catalog.firstWhere((m) => m['id'] == entry.material)['satuan']}',
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Kembali'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Simpan setoran'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || approved != true || busy) return;
+    pending = {
+      'kunci': key,
+      'sesi': session,
+      'asal': kind,
+      'rt': kind == 'kolektif' ? rt : null,
+      'anggota': kind == 'perorangan' ? member!['id'] : null,
+      'baris': entries
+          .map(
+            (e) => {
+              'material': e.material,
+              'jumlah': e.weight.text.trim().replaceAll(',', '.'),
+            },
+          )
+          .toList(),
+    };
+    await sendPendingDeposit();
+  }
+
+  Future<void> sendPendingDeposit() async {
+    final payload = pending;
+    if (busy || payload == null) return;
     setState(() {
       busy = true;
       message = null;
@@ -221,7 +225,7 @@ class _DepositPageState extends ConsumerState<DepositPage> {
     try {
       final api = store;
       if (!api.demo) await saveDraft(owner, draft());
-      final result = asData(await api.rpc('catat_setoran', pending!));
+      final result = asData(await api.rpc('catat_setoran', payload));
       if (mounted) await finish(result);
     } catch (error) {
       if (!mounted) return;
@@ -302,7 +306,17 @@ class _DepositPageState extends ConsumerState<DepositPage> {
             FeedbackLine(message!, error: true),
             const SizedBox(height: 12),
           ],
-          if (sessions.isEmpty && pending == null)
+          if (pending != null) ...[
+            const FeedbackLine(
+              'Permintaan belum terkonfirmasi. Coba lagi untuk melanjutkan dengan ID bukti yang sama.',
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: busy ? null : sendPendingDeposit,
+              icon: const Icon(LucideIcons.check, size: 17),
+              label: Text(busy ? 'Mengonfirmasi…' : 'Coba lagi'),
+            ),
+          ] else if (sessions.isEmpty)
             const EmptyPanel(
               'Tidak ada sesi timbang aktif',
               'Pengurus perlu menugaskan Anda pada sesi aktif sebelum hasil timbang bisa dicatat.',
@@ -316,14 +330,8 @@ class _DepositPageState extends ConsumerState<DepositPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (pending != null) ...[
-                      const FeedbackLine(
-                        'Permintaan belum terkonfirmasi. Coba lagi untuk melanjutkan dengan ID bukti yang sama.',
-                      ),
-                      const SizedBox(height: 12),
-                    ],
                     AbsorbPointer(
-                      absorbing: busy || pending != null,
+                      absorbing: busy,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -492,19 +500,12 @@ class _DepositPageState extends ConsumerState<DepositPage> {
                         FilledButton.icon(
                           onPressed: busy ? null : () => submit(catalog),
                           icon: const Icon(LucideIcons.check, size: 17),
-                          label: Text(
-                            busy
-                                ? 'Mengonfirmasi…'
-                                : pending != null
-                                ? 'Coba lagi'
-                                : 'Periksa setoran',
-                          ),
+                          label: const Text('Periksa setoran'),
                         ),
-                        if (pending == null)
-                          OutlinedButton(
-                            onPressed: busy ? null : keepDraft,
-                            child: const Text('Simpan draf'),
-                          ),
+                        OutlinedButton(
+                          onPressed: busy ? null : keepDraft,
+                          child: const Text('Simpan draf'),
+                        ),
                       ],
                     ),
                   ],

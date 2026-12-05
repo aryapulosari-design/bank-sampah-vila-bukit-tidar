@@ -1,28 +1,36 @@
+import 'dart:async';
+
 import 'package:bank_sampah/app/data.dart';
 import 'package:bank_sampah/app/demo.dart';
+import 'package:bank_sampah/app/rust_core.dart';
 import 'package:bank_sampah/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  setUpAll(initializeRustCore);
+
   test('jumlah menerima koma WIB dan menolak presisi yang berlebih', () {
     expect(normalizeQuantity('2,5', 2), '2.5');
     expect(normalizeQuantity('0', 3), isNull);
     expect(normalizeQuantity('-2', 3), isNull);
     expect(normalizeQuantity('0,001', 2), isNull);
+    expect(rupiah('9007199254740993'), 'Rp9.007.199.254.740.993');
   });
 
   testWidgets(
-    'petugas memilih Ani yang tepat, lalu warga menerima bukti 2,5 kg',
+    'setoran Ani dapat dikonfirmasi ulang dengan kunci yang sama saat katalog gagal',
     (tester) async {
+      final store = _InterruptedDepositStore();
+      final initialDeposits = store.deposits.length;
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(420, 950);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [storeProvider.overrideWithValue(DemoStore())],
+          overrides: [storeProvider.overrideWithValue(store)],
           child: const BankApp(),
         ),
       );
@@ -46,8 +54,27 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Simpan setoran'));
       await tester.pumpAndSettle();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(BankApp)),
+      );
+      container.invalidate(readProvider(query('material_publik')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Permintaan belum terkonfirmasi'),
+        findsOneWidget,
+      );
+      expect(store.deposits, hasLength(initialDeposits + 1));
+      await tester.ensureVisible(find.text('Coba lagi').first);
+      await tester.tap(find.text('Coba lagi').first);
+      await tester.pumpAndSettle();
       expect(find.text('Setoran tercatat'), findsOneWidget);
       expect(find.text('2,5 kg'), findsOneWidget);
+      expect(store.depositKeys, [
+        store.depositKeys.first,
+        store.depositKeys.first,
+      ]);
+      expect(store.deposits, hasLength(initialDeposits + 1));
       await tester.tap(find.text('Akun'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Keluar'));
@@ -98,4 +125,28 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+}
+
+class _InterruptedDepositStore extends DemoStore {
+  final depositKeys = <String>[];
+
+  @override
+  Future<List<Data>> read(Query query) async {
+    if (query.source == 'material_publik' && depositKeys.isNotEmpty) {
+      throw TimeoutException('Katalog belum merespons');
+    }
+    return super.read(query);
+  }
+
+  @override
+  Future<dynamic> rpc(String name, [Data args = const {}]) async {
+    final result = await super.rpc(name, args);
+    if (name == 'catat_setoran') {
+      depositKeys.add(args['kunci'] as String);
+      if (depositKeys.length == 1) {
+        throw TimeoutException('Balasan setoran tidak sampai');
+      }
+    }
+    return result;
+  }
 }

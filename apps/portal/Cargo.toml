@@ -1,0 +1,27 @@
+[package]
+name = "bank-sampah-portal"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bank-sampah-core = { path = "../../crates/bank_sampah_core" }
+js-sys = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "AbortController", "AbortSignal", "Document", "Element", "Event",
+    "EventTarget", "Headers", "HtmlSelectElement", "Location", "Node",
+    "Request", "RequestCredentials", "RequestInit", "Response", "Url",
+    "UrlSearchParams", "Window",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1

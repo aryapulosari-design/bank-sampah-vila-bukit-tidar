@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:uuid/uuid.dart';
 
 import 'data.dart';
+import 'rust_core.dart';
 
 class DemoStore extends BankStore {
   DemoStore() {
@@ -181,17 +182,12 @@ class DemoStore extends BankStore {
     'satuan': m['satuan'],
     'presisi': m['presisi'],
   };
-  int milli(dynamic n) {
-    final parts = str(n).split('.');
-    return int.parse(parts.first) * 1000 +
-        (parts.length == 1 ? 0 : int.parse(parts.last.padRight(3, '0')));
-  }
-
-  String decimal(int n) =>
-      '${n ~/ 1000}.${(n % 1000).toString().padLeft(3, '0')}';
-  BigInt money(dynamic n) => BigInt.parse(str(n));
-  BigInt sumMoney(Iterable<Data> values, String key) =>
-      values.fold(BigInt.zero, (sum, row) => sum + money(row[key]));
+  int milli(dynamic n) => rustCore<int>('milli', {'value': str(n)});
+  String decimal(int n) => rustCore<String>('format_milli', {'value': n});
+  String sumMoney(Iterable<Data> values, String key) => rustCore<String>(
+    'sum_money',
+    {'values': values.map((row) => str(row[key])).toList()},
+  );
   int balance(dynamic id) {
     int unitSum(List<Data> source) => source
         .expand((r) => rows(r['baris']))
@@ -274,13 +270,13 @@ class DemoStore extends BankStore {
       'nilai_penjualan': sumMoney(
         sales.where((r) => matches(r['diserahkan'], period)),
         'nilai_jual',
-      ).toString(),
+      ),
       'penerimaan': sumMoney(
         sales
             .expand((r) => rows(r['pembayaran']))
             .where((r) => matches(r['diterima'], period)),
         'nominal_rp',
-      ).toString(),
+      ),
       'material': material.values.toList(),
       'stok': catalog
           .map(
@@ -318,18 +314,14 @@ class DemoStore extends BankStore {
       if (balance(m['id']) < milli(qty)) {
         throw const BankError('Stok berubah atau tidak mencukupi.');
       }
-      final price = money(e['harga_rp']);
-      final total =
-          (price * BigInt.from(milli(qty)) + BigInt.from(500)) ~/
-          BigInt.from(1000);
-      if (total <= BigInt.zero) {
+      final line = rustCore<Data?>('sale_value', {
+        'weight': qty,
+        'price': str(e['harga_rp']),
+      });
+      if (line == null) {
         throw const BankError('Nilai jual terlalu kecil.');
       }
-      return {
-        ...row,
-        'harga_rp': price.toString(),
-        'nilai_rp': total.toString(),
-      };
+      return {...row, 'harga_rp': line['price'], 'nilai_rp': line['total']};
     }).toList();
   }
 
@@ -409,8 +401,7 @@ class DemoStore extends BankStore {
         opening[id] = milli(qty);
         result = {'id': id, 'jumlah': qty};
       case 'catat_penjualan':
-        final d = inputs(args, selling: true),
-            total = sumMoney(d, 'nilai_rp').toString();
+        final d = inputs(args, selling: true), total = sumMoney(d, 'nilai_rp');
         result = {
           'id': const Uuid().v4(),
           'pembeli': args['pembeli'],
@@ -424,10 +415,13 @@ class DemoStore extends BankStore {
         };
         sales.insert(0, result);
       case 'catat_pembayaran':
-        final sale = find(sales, args['penjualan']),
-            nominal = money(args['nominal']);
-        final left = money(sale['sisa_tagihan']) - nominal;
-        if (left < BigInt.zero || nominal <= BigInt.zero) {
+        final sale = find(sales, args['penjualan']);
+        final payment = rustCore<Data?>('apply_payment', {
+          'value': str(args['nominal']),
+          'remaining': str(sale['sisa_tagihan']),
+          'received': str(sale['diterima']),
+        });
+        if (payment == null) {
           throw const BankError('Pembayaran melebihi sisa atau tidak valid.');
         }
         if (DateTime.parse(str(args['waktu']))
@@ -439,12 +433,12 @@ class DemoStore extends BankStore {
         sale['pembayaran'].add({
           'id': const Uuid().v4(),
           'diterima': args['waktu'],
-          'nominal_rp': nominal.toString(),
+          'nominal_rp': payment['nominal'],
           'referensi': args['referensi'],
         });
-        sale['diterima'] = (money(sale['diterima']) + nominal).toString();
-        sale['sisa_tagihan'] = left.toString();
-        sale['status'] = left == BigInt.zero ? 'lunas' : 'sebagian';
+        sale['diterima'] = payment['received'];
+        sale['sisa_tagihan'] = payment['remaining'];
+        sale['status'] = payment['remaining'] == '0' ? 'lunas' : 'sebagian';
         result = sale;
       case 'ajukan_koreksi':
         final proof = find(deposits, args['target']);
