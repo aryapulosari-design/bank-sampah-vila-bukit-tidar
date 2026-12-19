@@ -15,6 +15,6 @@ Periode laporan memakai Asia/Jakarta. Penjualan dihitung menurut waktu serah ter
 
 Eco Green Modern memakai Plus Jakarta Sans, warna utama `#14532D`, permukaan putih, latar `#F8FAFC`, dan sudut 12–16 px. Navigasi admin memakai sidebar pada laptop dan drawer pada HP. Warga dan petugas memakai navigasi bawah. Grafik volume menampilkan satuan terpisah dan angka dapat dibaca tanpa melihat warna.
 
-UI UX Pro Max memberi pola grid, hierarki visual, fokus keyboard, umpan balik validasi, dan tata letak responsif. Palet dan font berasal dari bagian desain `contohdesain.txt`.
+UI UX Pro Max memberi pola grid, hierarki visual, fokus keyboard, umpan balik validasi, dan tata letak responsif. Palet dan font berasal dari bagian desain [referensi UI](desain/referensi-ui.txt).
 
 Foto ilustrasi portal dibuat dengan ImageGen bawaan dan disimpan sebagai [depo.webp](../apps/portal/assets/depo.webp). Prompt meminta foto dokumenter editorial tangan relawan memilah botol PET dan kardus bersih di keranjang hijau, berlatar depo terbuka di Malang dengan cahaya pagi, tanpa tulisan atau logo.

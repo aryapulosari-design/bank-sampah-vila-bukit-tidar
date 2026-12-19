@@ -156,8 +156,12 @@ Satu proyek Flutter menghasilkan aplikasi Android dan berkas web. Android membuk
 **Target nonfungsional awal.** Pada pilot, ukur waktu hingga jadwal publik terbaca dan waktu konfirmasi simpan di jaringan depo. Sasaran awal masing-masing ≤3 detik pada persentil ke-95, diukur terpisah dari waktu pengguna mengetik. Catat perangkat, kondisi jaringan, dan jumlah sampel. Portal publik menggunakan judul halaman, deskripsi, tautan yang mudah dibagikan, dan HTML semantik. Dashboard privat memerlukan login dan diberi noindex. Tanggal laporan memakai WIB. Nominal dan berat dihitung dari desimal.
 
 ~~~text
-BLUEPRINT.md
+README.md
 docs/
+  BLUEPRINT.md                 Spesifikasi dan alur operasional
+  HOSTING.md                   Pemasangan di situs RW
+  desain/                      Referensi UI
+  rencana/                     Rencana implementasi
   README.md                    Indeks dokumentasi proyek
   PERUBAHAN.md                 Keputusan dan riwayat versi
   RILIS.md                     Catatan penerapan serta hasil uji per rilis
@@ -169,8 +173,8 @@ apps/
         anggota/  setoran/  stok/  penjualan/  laporan/  jadwal/
       shared/                  Komponen dan format yang benar-benar dipakai bersama
     test/                      Perhitungan, tampilan dan perilaku formulir
-    integration_test/          Skenario lintas layar
   portal/                      Halaman publik jika hosting RW hanya mendukung tautan
+crates/bank_sampah_core/       Logika transaksi Rust
 supabase/
   migrations/                  Perubahan skema, hak akses dan fungsi transaksi
   tests/                       Uji integritas dan akses berbasis peran
@@ -264,7 +268,7 @@ Contoh hasil yang diringkas: {"id":"s-1","nomor_bukti":"BS-0001","waktu":"2026-1
 ### Dari lokal ke staging
 1. Siapkan proyek Supabase staging dan data sintetis. Terapkan migrasi, RLS, katalog contoh dan akun uji tiap peran. Gunakan proyek produksi terpisah untuk warga sebenarnya.
 2. Siapkan konfigurasi publik per lingkungan sesuai blueprint. Simpan kredensial migrasi, token deploy dan kunci tanda tangan di pengelola secret. Untuk proses lokal gunakan file konfigurasi yang diabaikan Git.
-3. Build dashboard dengan Flutter SDK yang versinya dikunci di repo dan build portal Rust dengan konfigurasi staging. Unggah `apps/bank_sampah/build/web` ke proyek dashboard dan `apps/portal/dist` ke proyek portal. [Panduan rilis](docs/RILIS.md)
+3. Build dashboard dengan Flutter SDK yang versinya dikunci di repo dan build portal Rust dengan konfigurasi staging. Unggah `apps/bank_sampah/build/web` ke proyek dashboard dan `apps/portal/dist` ke proyek portal. [Panduan rilis](RILIS.md)
 4. Gunakan alamat pages.dev staging untuk uji. Konfigurasikan URL redirect login sesuai alamat lingkungan. Jika memakai URL dashboard berbasis path, uji refresh dan buka langsung halaman internal agar fallback SPA bekerja. Folder aset yang hilang harus terdeteksi saat uji build.
 5. Untuk pilot Android, atur signing rilis terlebih dahulu, lalu flutter build apk --release --dart-define-from-file=config/staging.json. Pasang pada HP uji dan cocokkan transaksi dengan dashboard staging.
 
@@ -307,7 +311,7 @@ Usulan awal: cadangkan data setiap hari dan sebelum migrasi berisiko. Periksa fi
 
 **Prompt awal sesi**
 
-> Baca BLUEPRINT.md. Kerjakan tiket [ID dan judul]. Sebutkan keputusan lapangan yang berpengaruh, implementasikan alur lengkap sampai hasil yang tercantum, dan jalankan skenario uji terkait. Gunakan data sintetis di staging. Laporkan apa yang dapat dicoba, hasil pengujian, dan hal yang masih belum terverifikasi.
+> Baca docs/BLUEPRINT.md. Kerjakan tiket [ID dan judul]. Sebutkan keputusan lapangan yang berpengaruh, implementasikan alur lengkap sampai hasil yang tercantum, dan jalankan skenario uji terkait. Gunakan data sintetis di staging. Laporkan apa yang dapat dicoba, hasil pengujian, dan hal yang masih belum terverifikasi.
 
 **Prompt pemeriksaan sebelum rilis**
 

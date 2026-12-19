@@ -15,3 +15,5 @@ apps/portal/config.production.json
 crates/bank_sampah_core/target/
 apps/bank_sampah/web/bank_sampah_core.wasm
 apps/bank_sampah/android/app/src/main/jniLibs/*/libbank_sampah_core.so
+
+/rilis/

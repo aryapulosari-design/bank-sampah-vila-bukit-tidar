@@ -6,7 +6,7 @@
 
 **Arsitektur** Flutter berbagi tema dan akses data. PostgreSQL mengesahkan perubahan buku transaksi dan Supabase Auth mengidentifikasi pemanggil. Portal HTML membaca data terbit.
 
-**Acuan** [Blueprint](../../../BLUEPRINT.md), terutama T01–T09 dan U-01–U-09.
+**Acuan** [Blueprint](../BLUEPRINT.md), terutama T01–T09 dan U-01–U-09.
 
 - [ ] T01. Catat usulan teknis pada `docs/PERUBAHAN.md` dan pertanyaan yang perlu dijawab pengurus untuk D-01–D-05.
 - [x] T02–T03 lokal. Siapkan build Android dan web di `apps/bank_sampah` serta portal di `apps/portal`. Uji layar awal, pencarian anggota, dan navigasi peran dengan data simulasi. Sediakan konfigurasi staging dan produksi terpisah.

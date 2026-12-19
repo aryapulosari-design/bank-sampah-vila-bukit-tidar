@@ -1,0 +1,149 @@
+Design a modern, premium, and professional **Digital Waste Bank (Bank Sampah Digital)** application with a consistent UI/UX system for both Web Admin Dashboard and Mobile User Application.
+
+### 1. Design Concept
+Use an **Eco Green Modern** visual identity that combines environmental sustainability with modern fintech aesthetics.
+
+The interface should feel:
+- Clean, minimalist, and elegant.
+- Modern SaaS dashboard style.
+- Eco-friendly and nature-inspired.
+- Professional but friendly for everyday users.
+- Easy to navigate, even for non-technical users.
+- Consistent across desktop, tablet, and mobile.
+
+### 2. Color Palette — Eco Green Modern
+Use the following color palette consistently:
+
+- Primary Green: #14532D
+- Secondary Green: #16A34A
+- Accent Green: #86EFAC
+- Light Green Background: #F0FDF4
+- Main Background: #F8FAFC
+- Surface / Cards: #FFFFFF
+- Primary Text: #1F2937
+- Secondary Text: #64748B
+- Border: #E2E8F0
+- Success: #22C55E
+- Warning: #F59E0B
+- Danger: #EF4444
+
+Use dark green for primary buttons and important actions. Use light green for highlights, badges, and supporting visual elements. Avoid excessive gradients and overly saturated colors.
+
+### 3. Typography & Design System
+- Primary font: Plus Jakarta Sans or Inter.
+- Rounded corners: 12–16px.
+- Soft and subtle shadows.
+- Consistent spacing system.
+- Lucide icons.
+- Clear visual hierarchy.
+- Modern cards and data tables.
+- Smooth and intuitive interactions.
+- Responsive layouts.
+
+### 4. Web Admin Dashboard
+
+Create a comprehensive admin dashboard with:
+
+**Sidebar Navigation:**
+- Dashboard
+- Data Nasabah
+- Kategori Sampah
+- Transaksi Setoran
+- Penjemputan Sampah
+- Manajemen Saldo
+- Penukaran Reward
+- Laporan & Statistik
+- Pengaturan
+
+**Dashboard Overview:**
+- Total Nasabah
+- Total Sampah Terkumpul (kg)
+- Total Transaksi
+- Total Saldo Nasabah
+- Monthly waste collection chart.
+- Waste category distribution chart.
+- Recent transactions table.
+- Latest waste collection activities.
+
+**Data Management:**
+- Modern searchable data tables.
+- Filter by date and status.
+- Add, edit, delete, and view details.
+- Pagination.
+- Status badges.
+- Confirmation dialogs.
+
+### 5. Mobile Application — Nasabah
+
+Design a modern mobile application with bottom navigation.
+
+**Main Screens:**
+
+1. Home Dashboard:
+   - Personalized welcome message.
+   - Total savings balance.
+   - Total accumulated waste.
+   - Reward points.
+   - Quick action buttons.
+   - Recent transaction history.
+
+2. Deposit Waste:
+   - Waste category selection.
+   - Waste type illustration.
+   - Input waste weight.
+   - Estimated transaction value.
+   - Schedule waste pickup.
+   - Submit deposit request.
+
+3. Transaction History:
+   - Deposit history.
+   - Transaction details.
+   - Date and status filters.
+   - Income and withdrawal indicators.
+
+4. Digital Wallet:
+   - Current savings balance.
+   - Withdraw balance.
+   - Transaction history.
+   - Available reward points.
+
+5. Profile:
+   - User information.
+   - Address management.
+   - Account settings.
+   - Notifications.
+   - Logout.
+
+### 6. UX Design Principles
+- Make important information visible immediately.
+- Keep primary actions easy to find.
+- Use intuitive navigation.
+- Provide clear feedback after every action.
+- Use empty states and loading states.
+- Include success, warning, and error notifications.
+- Prioritize accessibility and readability.
+
+### 7. Visual Direction
+Take inspiration from modern fintech dashboards, sustainable technology platforms, and premium SaaS products.
+
+Use subtle environmental illustrations, recycling symbols, organic shapes, and minimal green accents.
+
+Avoid:
+- Outdated government website aesthetics.
+- Excessive gradients.
+- Too many colors.
+- Crowded layouts.
+- Oversized decorative illustrations.
+- Inconsistent components.
+
+### 8. Final Deliverables
+Generate a complete high-fidelity UI/UX design:
+- Desktop Web Admin Dashboard.
+- Mobile User Application.
+- Consistent design system.
+- Reusable UI components.
+- Responsive layouts.
+- Realistic sample data.
+- Interactive prototype where supported.
+
+The final result should look like a real, production-ready digital waste management platform designed by a professional UI/UX design agency.

@@ -1,7 +1,23 @@
 
 # Bank Sampah Klasik
 
-Layanan warga, petugas timbang, dan bendahara Vila Bukit Tidar, RW XI Kelurahan Merjosari. [Blueprint](BLUEPRINT.md) memuat aturan operasional dan kriteria penerimaan.
+Layanan warga, petugas timbang, dan bendahara Vila Bukit Tidar, RW XI Kelurahan Merjosari. [Blueprint](docs/BLUEPRINT.md) memuat aturan operasional dan kriteria penerimaan.
+
+**[Cara hosting di situs RW](docs/HOSTING.md)** | [Rilis Google Play](docs/RILIS.md#google-play) | [Dokumentasi](docs/README.md)
+
+## Struktur proyek
+
+| Folder | Isi |
+| --- | --- |
+| `apps/bank_sampah/` | Aplikasi Android dan web, konfigurasi serta tes Flutter |
+| `apps/portal/` | Portal publik RW dan tes browser |
+| `crates/bank_sampah_core/` | Modul Rust untuk transaksi |
+| `supabase/` | Migrasi, data simulasi dan pengujian database |
+| `docs/` | Spesifikasi, desain, rencana, hosting dan panduan rilis |
+| `scripts/` | Alat pengemasan hasil build |
+| `rilis/` | Paket lokal per lingkungan, diabaikan Git |
+
+Setelah build, jalankan `python scripts/paket.py demo` untuk mengumpulkan hasil di `rilis/demo/`. Gunakan `--web` jika hanya memerlukan ZIP situs.
 
 ## Android untuk warga dan petugas
 

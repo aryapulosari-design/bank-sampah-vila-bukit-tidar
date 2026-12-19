@@ -56,6 +56,8 @@ flutter build appbundle --release --flavor production --dart-define-from-file=co
 
 ## Integrasi situs RW XI
 
+Ikuti [panduan hosting](HOSTING.md) untuk membuat ZIP dan memasangnya melalui panel hosting.
+
 Jalur usulan untuk menu **Bank Sampah** di situs RW adalah `https://rw11merjosari.org/bank-sampah/`. Folder `aplikasi/` memuat Flutter Web untuk warga, petugas dan bendahara. Portal dapat dibuka tanpa akun. Konfirmasikan jalur dan akses hosting dengan admin situs.
 
 Siapkan Flutter, target Rust WebAssembly dan wasm-bindgen seperti di bawah. Dari direktori repositori, gunakan `.\apps\portal\build.ps1 -WithApp` untuk demo. Uji dengan `node apps/portal/test-browser.mjs --rw`. Untuk produksi, gunakan konfigurasi aplikasi dan portal yang menunjuk ke proyek Supabase produksi yang sama.
