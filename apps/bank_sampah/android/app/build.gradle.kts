@@ -35,24 +35,6 @@ android {
         versionName = flutter.versionName
     }
 
-    flavorDimensions += "lingkungan"
-    productFlavors {
-        create("demo") {
-            dimension = "lingkungan"
-            applicationIdSuffix = ".demo"
-            resValue("string", "bank_app_label", "Bank Sampah Klasik Demo")
-        }
-        create("staging") {
-            dimension = "lingkungan"
-            applicationIdSuffix = ".staging"
-            resValue("string", "bank_app_label", "Bank Sampah Klasik Staging")
-        }
-        create("production") {
-            dimension = "lingkungan"
-            resValue("string", "bank_app_label", "Bank Sampah Klasik")
-        }
-    }
-
     signingConfigs {
         create("pilotRelease") {
             storeFile = signing.getProperty("storeFile")?.let(rootProject::file)
@@ -62,9 +44,34 @@ android {
         }
     }
 
-    buildTypes {
-        release {
+    flavorDimensions += "lingkungan"
+    productFlavors {
+        create("demo") {
+            dimension = "lingkungan"
+            applicationIdSuffix = ".demo"
+            signingConfig = signingConfigs.getByName("debug")
+            resValue("string", "bank_app_label", "Bank Sampah Klasik Demo")
+        }
+        create("staging") {
+            dimension = "lingkungan"
+            applicationIdSuffix = ".staging"
             signingConfig = signingConfigs.getByName("pilotRelease")
+            resValue("string", "bank_app_label", "Bank Sampah Klasik Staging")
+        }
+        create("production") {
+            dimension = "lingkungan"
+            signingConfig = signingConfigs.getByName("pilotRelease")
+            resValue("string", "bank_app_label", "Bank Sampah Klasik")
+        }
+    }
+}
+
+tasks.named("preBuild") {
+    doFirst {
+        for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86_64")) {
+            check(file("src/main/jniLibs/$abi/libbank_sampah_core.so").isFile) {
+                "Modul Rust $abi belum ada. Jalankan ./build-rust.ps1 -Platform Android dari apps/bank_sampah."
+            }
         }
     }
 }

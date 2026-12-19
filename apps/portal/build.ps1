@@ -1,7 +1,14 @@
-param([string] $Config = (Join-Path $PSScriptRoot 'config.json'))
+param(
+    [string] $Config = (Join-Path $PSScriptRoot 'config.json'),
+    [switch] $WithApp,
+    [switch] $PlayStorePublished
+)
 
 $ErrorActionPreference = 'Stop'
 $settings = Get-Content -Raw -LiteralPath $Config | ConvertFrom-Json
+if ($PlayStorePublished -and $settings.mode -cne 'production') {
+    throw 'Tautan Play Store hanya untuk portal produksi setelah aplikasi terbit.'
+}
 $publicSettings = @{ mode = $settings.mode }
 if ($settings.mode -cne 'demo') {
     $backend = $null
@@ -17,6 +24,29 @@ if ($settings.mode -cne 'demo') {
 
 $target = Join-Path $PSScriptRoot 'target'
 $dist = Join-Path $PSScriptRoot 'dist'
+if ($WithApp) {
+    $dist = Join-Path $target "rw/$($settings.mode)/bank-sampah"
+    $app = Join-Path $PSScriptRoot '../bank_sampah'
+    $defines = @()
+    if ($settings.mode -cne 'demo') {
+        $appConfig = Join-Path $app "config/$($settings.mode).json"
+        $client = Get-Content -LiteralPath $appConfig -Raw | ConvertFrom-Json
+        if ($client.APP_ENV -cne $settings.mode -or
+            $client.SUPABASE_URL.TrimEnd('/') -cne $publicSettings.supabaseUrl -or
+            $client.SUPABASE_PUBLISHABLE_KEY -cne $publicSettings.publishableKey) {
+            throw 'Lingkungan dan proyek Supabase portal harus sama dengan aplikasi.'
+        }
+        $defines = @("--dart-define-from-file=$appConfig")
+    }
+    & (Join-Path $app 'build-rust.ps1') -Platform Web
+    Push-Location $app
+    try {
+        flutter build web --release --no-web-resources-cdn --base-href /bank-sampah/aplikasi/ --output "$dist/aplikasi" @defines
+        if ($LASTEXITCODE -ne 0) { throw 'Build aplikasi web gagal.' }
+    } finally {
+        Pop-Location
+    }
+}
 cargo build --locked --release --target wasm32-unknown-unknown --manifest-path (Join-Path $PSScriptRoot 'Cargo.toml') --target-dir $target
 if ($LASTEXITCODE -ne 0) { throw 'Build Rust gagal.' }
 
@@ -28,6 +58,16 @@ foreach ($file in @('index.html', 'portal.css', '_headers')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $dist -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets') -Destination $dist -Recurse -Force
+$index = Join-Path $dist 'index.html'
+$html = [IO.File]::ReadAllText($index)
+$secondary = if ($WithApp) { '<a class="button outline" href="aplikasi/">Buka aplikasi web</a>' }
+             else { '<a class="button outline" href="#material">Material diterima</a>' }
+$html = $html.Replace('<!-- secondary-action -->', $secondary)
+if ($PlayStorePublished) {
+    $html = $html.Replace('<!-- google-play -->',
+        '<a class="button" href="https://play.google.com/store/apps/details?id=org.rw11merjosari.bank_sampah">Unduh di Google Play</a>')
+}
+[IO.File]::WriteAllText($index, $html)
 [IO.File]::WriteAllText((Join-Path $dist 'config.json'), ($publicSettings | ConvertTo-Json -Compress))
 [IO.File]::WriteAllText((Join-Path $dist 'bootstrap.js'), @'
 import init from './portal.js';

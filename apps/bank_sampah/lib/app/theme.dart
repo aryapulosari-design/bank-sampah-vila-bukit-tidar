@@ -33,26 +33,33 @@ ThemeData bankTheme() {
   );
   return base.copyWith(
     textTheme: base.textTheme.copyWith(
-      headlineLarge: const TextStyle(
+      headlineLarge: base.textTheme.headlineLarge!.copyWith(
+        color: ink,
         fontSize: 35,
         fontWeight: FontWeight.w800,
         height: 1.15,
         letterSpacing: -1.45,
       ),
-      headlineMedium: const TextStyle(
+      headlineMedium: base.textTheme.headlineMedium!.copyWith(
+        color: ink,
         fontSize: 27,
         fontWeight: FontWeight.w800,
         height: 1.24,
         letterSpacing: -.7,
       ),
-      titleLarge: const TextStyle(
+      titleLarge: base.textTheme.titleLarge!.copyWith(
+        color: ink,
         fontSize: 20,
         fontWeight: FontWeight.w800,
         letterSpacing: -.45,
       ),
-      titleMedium: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-      bodyMedium: const TextStyle(fontSize: 14, height: 1.55),
-      bodySmall: const TextStyle(fontSize: 12, height: 1.5, color: muted),
+      titleMedium: base.textTheme.titleMedium!.copyWith(
+        color: ink,
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+      ),
+      bodyMedium: base.textTheme.bodyMedium!.copyWith(color: ink, height: 1.55),
+      bodySmall: base.textTheme.bodySmall!.copyWith(color: muted, height: 1.5),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -84,6 +91,23 @@ ThemeData bankTheme() {
     ),
     navigationBarTheme: const NavigationBarThemeData(
       backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      iconTheme: WidgetStateProperty.fromMap({
+        WidgetState.selected: IconThemeData(color: forest),
+        WidgetState.any: IconThemeData(color: muted),
+      }),
+      labelTextStyle: WidgetStateProperty.fromMap({
+        WidgetState.selected: TextStyle(
+          fontWeight: FontWeight.w800,
+          fontSize: 12,
+          color: forest,
+        ),
+        WidgetState.any: TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 12,
+          color: muted,
+        ),
+      }),
       indicatorColor: Color(0xFFDDF7E5),
       height: 70,
     ),

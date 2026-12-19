@@ -38,7 +38,37 @@ flutter build apk --release --flavor staging --dart-define-from-file=config/stag
 
 Untuk APK rilis, isi salinan `android/key.properties.example` bernama `android/key.properties` dengan keystore milik penanggung jawab. Untuk produksi, gunakan `--flavor production` dengan konfigurasi produksi. Ketiga flavor memiliki ID pemasangan terpisah. [Dokumentasi Flutter Web](https://docs.flutter.dev/deployment/web) · [Dokumentasi Android](https://docs.flutter.dev/deployment/android)
 
-## Portal dan hosting
+## Google Play
+
+ID aplikasi Android produksi adalah `org.rw11merjosari.bank_sampah`. Konfirmasikan ID dengan pemilik akun Play Console sebelum unggahan pertama. Versi demo memakai akhiran `.demo` dan kunci debug lokal, termasuk ketika dibuat dengan optimasi release. Gunakan APK demo untuk mencoba antarmuka. AAB demo hanya untuk memeriksa proses pengemasan.
+
+1. Siapkan library Rust Android untuk ketiga arsitektur di atas. Uji akun staging dan alur transaksi di HP fisik sebelum memakai data warga.
+2. Dari `apps/bank_sampah`, isi `config/production.json` dan `android/key.properties` sesuai contoh. Simpan keystore unggahan milik pengelola di luar repositori. Pastikan `APP_ENV` sama dengan flavor Android. Aplikasi akan menolak konfigurasi yang berbeda.
+3. Naikkan nomor build di `pubspec.yaml` untuk setiap unggahan. Jalankan perintah berikut.
+
+```powershell
+flutter build appbundle --release --flavor production --dart-define-from-file=config/production.json
+```
+
+4. Unggah AAB dari `build/app/outputs/bundle/productionRelease/` ke pengujian internal di Play Console. Periksa target API, dukungan halaman 16 KB, login, dan pemasangan dari Google Play. Lengkapi informasi aplikasi, akses peninjau, kebijakan privasi, serta formulir keamanan data sesuai pemrosesan sebenarnya. Rilis publik mengikuti persetujuan pengurus dan proses peninjauan Google.
+
+[Panduan Flutter Android](https://docs.flutter.dev/deployment/android) · [Target API Google Play](https://support.google.com/googleplay/android-developer/answer/11926878) · [Dukungan 16 KB](https://developer.android.com/guide/practices/page-sizes)
+
+## Integrasi situs RW XI
+
+Jalur usulan untuk menu **Bank Sampah** di situs RW adalah `https://rw11merjosari.org/bank-sampah/`. Folder `aplikasi/` memuat Flutter Web untuk warga, petugas dan bendahara. Portal dapat dibuka tanpa akun. Konfirmasikan jalur dan akses hosting dengan admin situs.
+
+Siapkan Flutter, target Rust WebAssembly dan wasm-bindgen seperti di bawah. Dari direktori repositori, gunakan `.\apps\portal\build.ps1 -WithApp` untuk demo. Uji dengan `node apps/portal/test-browser.mjs --rw`. Untuk produksi, gunakan konfigurasi aplikasi dan portal yang menunjuk ke proyek Supabase produksi yang sama.
+
+```powershell
+.\apps\portal\build.ps1 -WithApp -Config apps/portal/config.production.json
+```
+
+Salin folder `apps/portal/target/rw/production/bank-sampah` ke akar hosting. Biarkan URL direktori berakhir dengan garis miring dan pastikan server memuat `index.html`, menyajikan `.wasm` sebagai `application/wasm`, dan mengecualikan folder ini dari pengalihan CMS. Terapkan header portal hanya pada portal dan header Flutter pada subfolder aplikasi. Di hosting yang tidak membaca `_headers`, atur header tersebut lewat server. Daftarkan URL aplikasi di pengaturan Auth dan uji login, muat ulang, serta akses bukti.
+
+Jika skrip pihak ketiga di situs RW tidak dapat dipercaya untuk berbagi origin dengan aplikasi login, gunakan hosting terpisah seperti di bawah dan arahkan menu RW ke portal. Setelah versi produksi sudah dapat diunduh di Google Play, tambahkan `-PlayStorePublished` ke perintah build portal produksi untuk menampilkan tautan toko.
+
+## Portal dan hosting terpisah
 
 Pasang Rust stable dan CLI WebAssembly. Dari direktori repositori, siapkan alat build dan jalankan build demo.
 
@@ -67,7 +97,9 @@ Unggah isi `apps/portal/dist` untuk proyek Cloudflare Pages portal, dan isi `app
 | U-07 | Edge menampilkan portal pada 360, 768, dan 1440 px tanpa geser horizontal. Uji peran anonim memastikan tabel anggota dan fungsi bukti bersifat privat. |
 | U-08 dan U-09 | Uji Flutter dan SQL lulus untuk desimal, riwayat, serta pemilihan dua anggota bernama sama. |
 
-Analyzer Flutter selesai tanpa temuan dan tiga tes Flutter lulus. Build web release membuka Ringkasan dan Stok material saat diuji di Edge. APK debug demo berhasil dibangun. Emulator Pixel 6 berhenti saat boot sehingga pengujian APK di perangkat masih terbuka.
+Pada 1 Desember 2026, analyzer Flutter selesai tanpa temuan dan tiga tes Flutter lulus. Build web release membuka Ringkasan dan Stok material di Edge. APK debug demo berhasil dibangun, tetapi emulator Pixel 6 berhenti saat boot.
+
+Pada 19 Desember 2026, APK demo release dipasang dan dijalankan di emulator Android 15 x86-64. Pengujian mencakup akses warga, jadwal dan riwayat. Empat tes Flutter mencakup layar 320 dan 360 piksel, warna teks, serta pengulangan penyimpanan setoran. Uji browser tambahan menjalankan aplikasi melalui jalur `/bank-sampah/aplikasi/`. Pengujian HP fisik, akun Supabase terkelola, dan distribusi internal Google Play masih diperlukan.
 
 Uji lokal memakai data sintetis dan identitas peran uji. Verifikasi Supabase Auth dan Data API terkelola, kunjungan dari WhatsApp, serta proses lapangan dicatat saat staging tersedia.
 

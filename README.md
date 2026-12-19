@@ -3,7 +3,37 @@
 
 Layanan warga, petugas timbang, dan bendahara Vila Bukit Tidar, RW XI Kelurahan Merjosari. [Blueprint](BLUEPRINT.md) memuat aturan operasional dan kriteria penerimaan.
 
-## Jalankan simulasi
+## Android untuk warga dan petugas
+
+Aplikasi utama berjalan di Android. Flutter dan Dart menangani layar, [Kotlin](apps/bank_sampah/android/app/src/main/kotlin/org/rw11merjosari/bank_sampah/MainActivity.kt) membuka aplikasi, dan [Rust](crates/bank_sampah_core/src/lib.rs) memeriksa berat, menghitung rupiah, serta menyiapkan CSV. Web memakai modul Rust yang sama melalui WebAssembly.
+
+Siapkan Flutter 3.47.2, Rust stable dan Android NDK 28.2.13676358. Jalankan dari direktori repositori di PowerShell.
+
+```powershell
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+.\apps\bank_sampah\build-rust.ps1 -Platform Android
+Set-Location apps/bank_sampah
+flutter pub get
+flutter devices
+flutter run --flavor demo -d <id-perangkat>
+```
+
+Untuk memasang tanpa komputer, buat APK dengan `flutter build apk --flavor demo --release`. Salin `build/app/outputs/flutter-apk/app-demo-release.apk` ke HP Android uji. Versi demo memiliki ID sendiri dan memakai kunci debug lokal. Semua data contoh kembali ke awal ketika proses aplikasi ditutup. [Langkah rilis Google Play](docs/RILIS.md#google-play)
+
+## Web dan portal RW XI
+
+Untuk mencoba jalur yang diusulkan bagi [situs RW XI](https://rw11merjosari.org/), jalankan dari direktori repositori.
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+.\apps\portal\build.ps1 -WithApp
+python -m http.server 8210 --bind 127.0.0.1 --directory apps/portal/target/rw/demo
+```
+
+Buka [portal lokal](http://127.0.0.1:8210/bank-sampah/) dan pilih **Buka aplikasi web**. Portal berisi informasi publik. Aplikasi web menyediakan akses sesuai peran. Paket ini belum mengubah situs resmi.
+
+### Jalankan terpisah
 
 **Flutter.** Gunakan Flutter 3.47.2 dari kanal stable. Dari direktori repositori, siapkan Rust dan bangun modul aplikasi. [Panduan rilis](docs/RILIS.md)
 
@@ -19,7 +49,7 @@ flutter pub get
 flutter run -d edge
 ```
 
-Untuk Android, siapkan library Rust Android sesuai panduan rilis, lalu jalankan `flutter run --flavor demo -d <id-perangkat>` dari direktori yang sama. Pilih peran Bendahara, Petugas timbang, atau Warga. Hasil simulasi tersedia ketika berganti peran dalam aplikasi yang sama. Saat proses aplikasi ditutup, simulasi kembali ke data awal.
+Hasil simulasi tersedia ketika berganti peran dalam sesi aplikasi yang sama.
 
 **Portal warga.** Siapkan toolchain Rust sesuai [panduan rilis](docs/RILIS.md), lalu jalankan dari direktori repositori.
 

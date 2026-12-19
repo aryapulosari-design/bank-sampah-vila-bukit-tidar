@@ -7,6 +7,7 @@ import { join, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const folder = fileURLToPath(new URL('.', import.meta.url));
+const rw = process.argv.includes('--rw');
 const edge = process.env.BANK_EDGE_PATH;
 const driver = process.env.BANK_PLAYWRIGHT_MODULE;
 const { chromium } = await import(driver ? pathToFileURL(driver).href : 'playwright-core');
@@ -19,25 +20,26 @@ function serve(root, headers = {}) {
   return createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
   const requested = decodeURIComponent(pathname.substring(1));
-  const file = resolve(root, requested || 'index.html');
+  const file = resolve(root, requested.endsWith('/') || !requested ? requested + 'index.html' : requested);
   if (!file.startsWith(root + sep)) { res.writeHead(404).end(); return; }
   try {
     if (!(await stat(file)).isFile()) throw new Error('File tidak tersedia');
-    res.writeHead(200, { ...headers, 'Content-Type':type[extname(file)] ?? 'application/octet-stream' });
+    const rules = pathname.startsWith('/bank-sampah/aplikasi/') ? { 'X-Robots-Tag': 'noindex, nofollow' } : headers;
+    res.writeHead(200, { ...rules, 'Content-Type':type[extname(file)] ?? 'application/octet-stream' });
     createReadStream(file).pipe(res);
   } catch {
     res.writeHead(404).end();
   }
   });
 }
-const portal = resolve(folder, 'dist');
+const portal = resolve(folder, rw ? 'target/rw/demo/bank-sampah' : 'dist');
 const headerRules = await readFile(join(portal, '_headers'), 'utf8');
 const csp = headerRules.match(/^\s*Content-Security-Policy: (.+)$/m)?.[1];
 assert.ok(csp, 'Kebijakan keamanan portal harus tersedia dalam artefak.');
-const server = serve(portal, { 'Content-Security-Policy':csp });
+const server = serve(rw ? resolve(portal, '..') : portal, { 'Content-Security-Policy':csp });
 const appServer = serve(resolve(folder, '../bank_sampah/build/web'));
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const origin = 'http://127.0.0.1:' + server.address().port;
+const origin = 'http://127.0.0.1:' + server.address().port + (rw ? '/bank-sampah/' : '');
 const browser = await chromium.launch(edge ? { executablePath:edge } : { channel:'msedge' });
 const output = process.env.BANK_SCREENSHOT_DIR;
 try {
@@ -53,6 +55,10 @@ try {
     await page.getByText('Minyak jelantah', {exact:true}).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.equal(await page.locator('.hero-image img').evaluate((img)=>img.complete&&img.naturalWidth>0), true);
+    assert.equal(await page.locator('a[href*="play.google.com"]').count(), 0);
+    if (rw) {
+      assert.equal(await page.getByRole('link',{name:'Buka aplikasi web'}).getAttribute('href'), 'aplikasi/');
+    }
     await page.getByRole('link',{name:'Lihat jadwal timbang'}).click();
     assert.ok(page.url().endsWith('#jadwal'));
     const text = await page.locator('#utama').innerText();
@@ -110,15 +116,47 @@ try {
   await privatePage.close();
   console.log('Lulus: WebAssembly dan CSP, portal 360/768/1440 px, jadwal berikutnya, laporan, dan pemulihan setelah API gagal.');
 
-  if (process.argv.includes('--dashboard')) {
-    await new Promise((done) => appServer.listen(0, '127.0.0.1', done));
+  if (process.argv.includes('--dashboard') || rw) {
+    if (rw) {
+      const phone = await browser.newPage({viewport:{width:360,height:800}});
+      const errors = [];
+      phone.on('pageerror', error => errors.push(error.message));
+      await phone.goto(origin);
+      const photo = phone.waitForResponse(response => response.url().endsWith('/assets/assets/depo.webp'));
+      await phone.getByRole('link',{name:'Buka aplikasi web'}).click();
+      const access = phone.locator('flt-semantics-placeholder');
+      await access.waitFor({state:'attached',timeout:45000});
+      await access.evaluate(el => el.click());
+      const resident = phone.getByRole('button',{name:/^Warga /});
+      await resident.waitFor();
+      assert.ok((await photo).ok());
+      if (output) {
+        await phone.waitForLoadState('networkidle');
+        await phone.screenshot({path:join(output,'akses-360.png')});
+      }
+      await resident.click();
+      await phone.getByText('Depo Vila Bukit Tidar',{exact:false}).first().waitFor();
+      if (output) await phone.screenshot({path:join(output,'warga-360.png')});
+      await phone.reload();
+      await phone.locator('flt-semantics-placeholder').waitFor({state:'attached',timeout:45000});
+      assert.deepEqual(errors,[]);
+      await phone.close();
+      console.log('Lulus: akses warga dari /bank-sampah/, jadwal, dan muat ulang aplikasi pada 360 px.');
+    }
+    if (!rw) await new Promise((done) => appServer.listen(0, '127.0.0.1', done));
     const desktop = await browser.newPage({viewport:{width:1440,height:975}});
     // Pembayaran contoh terjadi sesudah penyerahan pagi pada hari yang sama.
     await desktop.clock.install({time:new Date('2026-12-06T12:00:00+07:00')});
     const errors = [];
     desktop.on('pageerror', (error)=>errors.push(error.message));
     const coreWasm = desktop.waitForResponse((response) => response.url().endsWith('/bank_sampah_core.wasm'));
-    await desktop.goto('http://127.0.0.1:' + appServer.address().port);
+    if (rw) {
+      await desktop.goto(origin);
+      await desktop.getByRole('link',{name:'Buka aplikasi web'}).click();
+      assert.equal(desktop.url(), origin + 'aplikasi/');
+    } else {
+      await desktop.goto('http://127.0.0.1:' + appServer.address().port);
+    }
     assert.ok((await coreWasm).ok());
     const access = desktop.locator('flt-semantics-placeholder');
     await access.waitFor({state:'attached',timeout:45000});

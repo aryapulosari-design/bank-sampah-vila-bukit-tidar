@@ -1,17 +1,16 @@
-# bank_sampah
+# Bank Sampah Klasik · RW XI Merjosari
 
-A new Flutter project.
+Android merupakan sasaran utama. Antarmuka Flutter memakai modul Rust melalui FFI di Android dan WebAssembly di web. Kotlin menjalankan `MainActivity`.
 
-## Getting Started
+## Android
 
-This project is a starting point for a Flutter application.
+Dari direktori ini, setelah memasang [target Rust dan Android NDK](../../docs/RILIS.md), jalankan perintah berikut.
 
-A few resources to get you started if this is your first Flutter project:
+```powershell
+.\build-rust.ps1 -Platform Android,Host
+flutter pub get
+flutter test
+flutter run --flavor demo -d <id-perangkat>
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+[Panduan simulasi dan situs RW](../../README.md) · [Rilis Google Play](../../docs/RILIS.md#google-play)

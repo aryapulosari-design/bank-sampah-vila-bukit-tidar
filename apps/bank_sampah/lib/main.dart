@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -33,7 +34,7 @@ Future<void> main() async {
       (const ['staging', 'production'].contains(appEnvironment) &&
           reachesBackend &&
           key.startsWith('sb_publishable_'));
-  if (!valid) {
+  if (!valid || (appFlavor != null && appFlavor != appEnvironment)) {
     startupError('Konfigurasi lingkungan Bank Sampah belum lengkap.');
     return;
   }
@@ -189,19 +190,32 @@ class _AccessGateState extends ConsumerState<AccessGate> {
       );
     }
     final simulation = store.demo;
+    final wide = MediaQuery.sizeOf(context).width >= 860;
     final login = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Align(alignment: Alignment.centerLeft, child: Brand()),
-        const SizedBox(height: 27),
-        Text(
-          simulation ? 'Pilih akses simulasi' : 'Masuk ke akun Anda',
-          style: Theme.of(context).textTheme.headlineMedium,
+        if (!wide) ...[
+          const Align(alignment: Alignment.centerLeft, child: Brand()),
+          const SizedBox(height: 20),
+          const _WelcomePhoto(),
+          const SizedBox(height: 24),
+        ],
+        Wrap(
+          spacing: 10,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              simulation ? 'Pilih peran' : 'Masuk ke akun Anda',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            if (simulation) const StatusPill('Simulasi', tone: 'menunggu'),
+          ],
         ),
         const SizedBox(height: 8),
         Text(
           simulation
-              ? 'Coba alur warga, petugas, dan bendahara dengan data contoh.'
+              ? 'Data contoh kembali ke awal saat aplikasi ditutup.'
               : 'Gunakan email dan kata sandi yang diaktifkan pengurus RW XI.',
           style: const TextStyle(color: muted),
         ),
@@ -213,22 +227,22 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         if (simulation)
           for (final (role, label, purpose, icon) in [
             (
-              'bendahara',
-              'Bendahara',
-              'Kelola stok, penjualan, dan laporan',
-              LucideIcons.layoutDashboard,
+              'warga',
+              'Warga',
+              'Cek jadwal dan bukti setoran',
+              LucideIcons.userRound,
             ),
             (
               'petugas',
               'Petugas timbang',
-              'Catat hasil timbang dan terbitkan bukti',
+              'Timbang dan catat setoran',
               LucideIcons.scale,
             ),
             (
-              'warga',
-              'Warga',
-              'Lihat jadwal dan riwayat setoran',
-              LucideIcons.userRound,
+              'bendahara',
+              'Bendahara',
+              'Kelola stok, penjualan, dan laporan',
+              LucideIcons.layoutDashboard,
             ),
           ]) ...[
             Panel(
@@ -297,18 +311,23 @@ class _AccessGateState extends ConsumerState<AccessGate> {
               ],
             ),
           ),
-        if (portalUrl.isNotEmpty)
-          TextButton(
-            onPressed: () => openWeb(context, portalUrl),
-            child: const Text('Buka portal warga'),
+        const SizedBox(height: 6),
+        TextButton.icon(
+          onPressed: () => openWeb(
+            context,
+            portalUrl.isEmpty ? 'https://rw11merjosari.org/' : portalUrl,
           ),
+          icon: const Icon(LucideIcons.externalLink, size: 16),
+          label: Text(
+            portalUrl.isEmpty ? 'Situs RW XI Merjosari' : 'Buka portal warga',
+          ),
+        ),
       ],
     );
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, size) {
-            final wide = size.maxWidth >= 860;
             return Center(
               child: SingleChildScrollView(
                 padding: EdgeInsets.all(wide ? 36 : 18),
@@ -393,6 +412,63 @@ class _AccessGateState extends ConsumerState<AccessGate> {
       ),
     );
   }
+}
+
+class _WelcomePhoto extends StatelessWidget {
+  const _WelcomePhoto();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      color: forestDark,
+      image: const DecorationImage(
+        image: AssetImage('assets/depo.webp'),
+        fit: BoxFit.cover,
+        alignment: Alignment.topRight,
+      ),
+    ),
+    child: Container(
+      constraints: const BoxConstraints(minHeight: 178),
+      padding: const EdgeInsets.all(20),
+      alignment: Alignment.bottomLeft,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
+          colors: [Color(0xFF093621), Color(0xC00A3521), Color(0x000A3521)],
+          stops: [0, .45, .84],
+        ),
+      ),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'VILA BUKIT TIDAR',
+            style: TextStyle(
+              color: leaf,
+              fontSize: 11,
+              letterSpacing: 1.45,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Pilah dari rumah.\nSetor ke depo.',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+              height: 1.16,
+              letterSpacing: -.8,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class Orbit extends StatelessWidget {

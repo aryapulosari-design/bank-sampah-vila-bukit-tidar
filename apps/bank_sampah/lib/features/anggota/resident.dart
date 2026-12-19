@@ -42,7 +42,7 @@ class ResidentHome extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'BERANDA WARGA',
+                  'VILA BUKIT TIDAR',
                   style: TextStyle(
                     color: leaf,
                     fontSize: 11,
@@ -52,7 +52,7 @@ class ResidentHome extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Halo, ${str(profile['nama']).split(' ').first}.',
+                  'Halo, ${str(profile['nama']).split(' ').first}!',
                   style: const TextStyle(
                     fontSize: 33,
                     color: Colors.white,
@@ -75,11 +75,11 @@ class ResidentHome extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Timbang berikutnya',
+              'Jadwal terdekat',
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
-          TextButton(onPressed: schedule, child: const Text('Lihat jadwal')),
+          TextButton(onPressed: schedule, child: const Text('Lihat semua')),
         ],
       ),
       LoadRows(
@@ -122,7 +122,7 @@ class ResidentHome extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
-          TextButton(onPressed: history, child: const Text('Riwayat')),
+          TextButton(onPressed: history, child: const Text('Lihat riwayat')),
         ],
       ),
       LoadRows(

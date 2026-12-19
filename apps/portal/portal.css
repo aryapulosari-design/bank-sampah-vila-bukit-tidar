@@ -85,6 +85,8 @@ section[id]{scroll-margin-top:1rem}
   .hero,.practical{grid-template-columns:1fr}
   .hero{padding-top:1.45rem;padding-bottom:1.35rem;gap:1rem}
   .hero-copy{padding:0}
+  .actions{margin-top:1.15rem}
+  .actions .button{flex:1 1 auto}
   .hero-image{aspect-ratio:1.65}
   .hero-image figcaption{bottom:.55rem;right:.55rem}
   .numbers{grid-template-columns:1fr}

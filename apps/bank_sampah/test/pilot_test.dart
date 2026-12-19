@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bank_sampah/app/data.dart';
 import 'package:bank_sampah/app/demo.dart';
 import 'package:bank_sampah/app/rust_core.dart';
+import 'package:bank_sampah/app/theme.dart';
 import 'package:bank_sampah/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,6 +86,38 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('warga melihat jadwal dari layar kecil', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storeProvider.overrideWithValue(DemoStore())],
+        child: const BankApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Situs RW XI Merjosari'), findsOneWidget);
+    for (final label in [
+      'Pilih peran',
+      'Warga',
+      'Petugas timbang',
+      'Bendahara',
+    ]) {
+      expect(tester.widget<Text>(find.text(label)).style?.color, ink);
+    }
+    await tester.tap(find.text('Warga'));
+    await tester.pumpAndSettle();
+    expect(find.text('Halo, Ani!'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Jadwal terdekat')).style?.color, ink);
+    await tester.tap(find.text('Lihat semua'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jadwal timbang'), findsOneWidget);
+    expect(find.text('Depo Vila Bukit Tidar'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'pengurus bisa membuka stok dan warga bisa membuka riwayat pada 360 px',

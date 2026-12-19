@@ -294,7 +294,10 @@ class _BankShellState extends State<BankShell> {
           if (environment != null)
             Padding(
               padding: const EdgeInsets.only(right: 12),
-              child: StatusPill(environment, tone: 'menunggu'),
+              child: StatusPill(
+                simulation ? 'Simulasi' : environment,
+                tone: 'menunggu',
+              ),
             ),
         ],
       ),
