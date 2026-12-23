@@ -1,0 +1,107 @@
+﻿BANK SAMPAH KLASIK  /  RW XI MERJOSARI
+Ringkasan keluaran pengujian lokal  /  23 Desember 2026
+Data rekaan. Jalur komputer, waktu kompilasi, peringatan alat dan keluaran berulang disisihkan.
+
+--- SQL ---
+▶ Bukti RW XI, pembatasan akun, siklus, penutupan dan pemindahan RT
+  ✔ 11 baris, dua lembar satu tanggal, persetujuan, duplikat, selisih dan isolasi (219.7829ms)
+  ✔ Akses, 9 → 8,8 kg, timbang ulang, permintaan ganda dan perhitungan saldo (277.2933ms)
+  ✔ Penjualan, pembayaran sebagian, penarikan serentak dan kas (171.6992ms)
+  ✔ Perubahan tarif dan harga terkunci (45.0484ms)
+  ✔ Batas bulan dan kantong anonim tanpa hitung ganda (170.9758ms)
+✔ Bukti RW XI, pembatasan akun, siklus, penutupan dan pemindahan RT (5140.0729ms)
+✔ Draf, retur satu bukti, pembatalan, penyesuaian dan laporan warga (6872.4763ms)
+✔ Rekonsiliasi Januari 2027 dari buku lengkap (6474.4979ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19027.1207
+
+--- PILOT ---
+Lulus: akses bukti, idempotensi, penjualan, pembayaran WIB, koreksi, privasi portal, desimal, dan nama serupa.
+
+--- PARALEL ---
+Lulus: U-05, hanya satu penjualan paralel disahkan dan saldo akhir tepat nol.
+Lulus: dua penarikan Rp15.000 bersamaan dari saldo Rp20.000. Satu ditolak, saldo Rp5.000 dan kas Rp85.000.
+
+--- WEB ---
+Arsip, tampilan cetak, 11 baris Excel dan total cocok.
+320/360/768/1440 px, impor ulang, RT 01, tiga rincian dan tujuh lembar bulanan lulus.
+Enam akun latihan, status tertunda, pelunasan sebagian, kas, saldo akhir dan log per bukti lulus.
+Login web dengan Auth tiruan, sandi salah, keluar, dan sesi kedaluwarsa lulus.
+Aduan, pencarian, desimal, putus koneksi, kirim ulang, pengesahan dan saldo lulus.
+
+--- PORTAL ---
+Lulus: WebAssembly dan CSP, portal 360/768/1440 px, jadwal berikutnya, laporan, dan pemulihan setelah API gagal.
+Lulus: akses warga dari /bank-sampah/, jadwal, dan muat ulang aplikasi pada 360 px.
+Lulus: dashboard memuat modul Rust, membuka stok, memvalidasi pembayaran, dan mengunduh CSV.
+
+--- ZIP ---
+Lulus paket hasil ekstraksi: portal, arsip, enam akun, lima menu tambahan, dan pencarian S-001.
+Lulus paket hasil ekstraksi: Flutter Web membuka Setoran dan Buku sesi sebagai petugas.
+
+--- FLUTTER ---
+00:00 +0: (setUpAll)
+00:00 +0: form akun, gagal masuk, masuk warga, dan keluar pada 360 px
+00:06 +1: saldo warga memisahkan setoran yang belum sah
+00:07 +2: jumlah menerima koma WIB dan menolak presisi yang berlebih
+00:07 +3: setoran Ani dapat dikonfirmasi ulang dengan kunci yang sama saat katalog gagal
+00:10 +4: warga melihat jadwal dari layar kecil
+00:10 +5: pengurus bisa membuka stok dan warga bisa membuka riwayat pada 360 px
+00:12 +6: (tearDownAll)
+00:12 +6: All tests passed!
+
+--- ANALYZE ---
+Analyzing bank_sampah...
+No issues found! (ran in 38.1s)
+
+--- CORE ---
+test tests::preserves_utf8_escaping_and_negative_numbers_in_csv ... ok
+test tests::respects_precision_zero_and_exact_rupiah ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+--- RUSTPORTAL ---
+test view::tests::formats_wib_portal_amounts_without_floating_point_rounding ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+--- SIGNATURE ---
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+
+--- APKINFO ---
+sdkVersion:'24'
+targetSdkVersion:'36'
+application-label:'Bank Sampah Klasik Demo'
+launchable-activity: name='org.rw11merjosari.bank_sampah.MainActivity'  label='' icon=''
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+
+--- JEJAK ---
+S-005 · Setoran · Menunggu Verifikasi → Disahkan
+Pengurus RW · 23/12/2026, 15.28.40 WIB · periksa · #59
+
+S-005 · Buku transaksi · Setoran
+Pengurus RW · 23/12/2026, 15.28.40 WIB · periksa · #58
+
+S-005 · Setoran · Menunggu Verifikasi
+Petugas RT 01 · 23/12/2026, 15.28.39 WIB · kirim · #54
+
+S-005 · Setoran · Menunggu Verifikasi
+Petugas RT 01 · 23/12/2026, 15.28.39 WIB · setor · #52
+
+--- PEMERIKSAAN EMULATOR ---
+Android 17 x86_64 / 720 x 1600 / ukuran halaman 16384 byte
+Instalasi APK berhasil. Peluncuran dingin MainActivity berhasil dengan grafis perangkat lunak.
+Warga > Riwayat saya > Akun > Keluar.
+Petugas timbang > Catat setoran > Buku sesi > Akun > Keluar.
+Bendahara > Ringkasan operasional > Stok material > Keluar > Pilih peran.
+Tangkapan layar aplikasi ada pada halaman 20 sampai 22 panduan.
