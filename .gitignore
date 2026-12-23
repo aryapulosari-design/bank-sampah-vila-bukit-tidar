@@ -10,6 +10,8 @@ supabase/.temp/
 supabase/.branches/
 apps/portal/target/
 apps/portal/dist/
+apps/portal/node_modules/
+apps/portal/.latihan/
 apps/portal/config.staging.json
 apps/portal/config.production.json
 crates/bank_sampah_core/target/

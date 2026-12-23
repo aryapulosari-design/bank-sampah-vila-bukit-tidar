@@ -1,0 +1,13 @@
+{
+  "name": "bank-sampah-rw11",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node demo/server.mjs",
+    "test": "node --test demo/test.mjs",
+    "test:web": "node demo/browser.mjs",
+    "test:portal": "node test-browser.mjs --rw"
+  },
+  "dependencies": { "exceljs": "4.4.0" },
+  "devDependencies": { "@electric-sql/pglite": "0.6.4", "playwright-core": "1.66.1" }
+}

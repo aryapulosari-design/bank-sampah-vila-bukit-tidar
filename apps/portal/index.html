@@ -13,6 +13,7 @@
   <link rel="preload" href="assets/PlusJakartaSans.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="portal.css">
   <script src="bootstrap.js" type="module"></script>
+  <script src="publik.mjs" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#utama">Langsung ke konten</a>
@@ -25,6 +26,7 @@
       <nav class="nav" aria-label="Menu utama">
         <a href="#jadwal">Jadwal</a>
         <a href="#material">Material</a>
+        <a href="#panduan">Panduan</a>
         <a href="#laporan">Laporan</a>
         <a href="#berita">Berita</a>
       </nav>
@@ -40,6 +42,7 @@
         <p class="intro">Cek jadwal timbang, siapkan material yang diterima, dan lihat hasil pengelolaan sampah warga Vila Bukit Tidar.</p>
         <div class="actions">
           <a class="button" href="#jadwal"><svg aria-hidden="true"><use href="assets/icons.svg#calendar"/></svg>Lihat jadwal timbang</a>
+          <a id="akses-rw" class="button outline" href="layanan/" hidden>Layanan nasabah &amp; pengurus</a>
           <!-- secondary-action -->
           <!-- google-play -->
         </div>
@@ -67,6 +70,23 @@
       </section>
     </div>
 
+    <section id="panduan" class="section" aria-labelledby="panduan-heading">
+      <div class="section-title"><h2 id="panduan-heading">Sebelum menyetor</h2></div>
+      <div class="practical">
+        <div class="card live">
+          <h3>Panduan pemilahan</h3>
+          <p>Pisahkan kertas, plastik, logam dan kaca. Kosongkan dan keringkan kemasan. Lipat kardus agar mudah dibawa. Simpan minyak jelantah dalam botol tertutup rapat.</p>
+          <h3>Titik pengumpulan RT</h3>
+          <div id="jadwal-rt"></div>
+          <p>Lokasi drop box belum dikonfirmasi. Serahkan langsung kepada petugas sesuai jadwal.</p>
+        </div>
+        <div class="card live">
+          <h3>Harga tabungan per kg</h3>
+          <div id="tarif" aria-live="polite">Belum ada harga yang diumumkan.</div>
+          <p>Periksa berat dan harga pada bukti sebelum meninggalkan lokasi.</p>
+        </div>
+      </div>
+    </section>
     <section id="laporan" class="section" aria-labelledby="laporan-heading">
       <div class="section-title"><span class="icon"><svg aria-hidden="true"><use href="assets/icons.svg#chart"/></svg></span>
         <h2 id="laporan-heading">Laporan kegiatan</h2>

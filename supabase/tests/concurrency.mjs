@@ -70,6 +70,44 @@ try {
   assert.equal(count.rows[0].count, 1);
   assert.equal(balance.rows[0].qty, 0);
   console.log('Lulus: U-05, hanya satu penjualan paralel disahkan dan saldo akhir tepat nol.');
+
+  const rw = '10000000-0000-0000-0000-000000000005';
+  await admin.query(
+    "insert into auth.users values ($1)", [rw],
+  );
+  await admin.query("insert into bank.profil(akun_id,peran,nama) values ($1,'rw','RW Uji')", [rw]);
+  await admin.query("insert into bank.rt(nomor) values ('01')");
+  await admin.query("insert into bank.anggota(nomor,nama,rt_id) select 'N-001','Siti',id from bank.rt where nomor='01'");
+  const ubah = (client, aksi, data) => client.query(
+    'select public.ubah_rw($1,$2::jsonb,gen_random_uuid())',
+    [aksi, JSON.stringify({ tanggal:'2027-01-10', sumber:'Kas uji', alasan:'Uji dua loket', ...data })],
+  );
+  await useRole(first);
+  await first.query("select set_config('request.jwt.claim.sub',$1,true)", [rw]);
+  await ubah(first, 'awal', { ref:'AW-1', nasabah:'N-001', nilai:20000 });
+  await ubah(first, 'kas_awal', { ref:'AW-KAS', nilai:100000 });
+  await first.query('commit');
+  await useRole(first);
+  await useRole(second);
+  const tarik = (client, ref) => ubah(client, 'tarik', { ref, nasabah:'N-001', nilai:15000, dibayar:true });
+  await tarik(first, 'T-01');
+  const ditolak = tarik(second, 'T-02').then(() => 'unexpected_success', (err) => err.code);
+  try {
+    let antre = false;
+    for (let i = 0; i < 120 && !antre; i++) {
+      const state = await admin.query('select $1::int = any(pg_blocking_pids($2)) as antre', [first.processID, second.processID]);
+      antre = state.rows[0].antre;
+      if (!antre) await setTimeout(15);
+    }
+    assert.ok(antre, 'Loket kedua harus menunggu loket pertama.');
+  } finally {
+    await first.query('commit');
+  }
+  assert.equal(await ditolak, 'PT409');
+  await second.query('rollback');
+  const akhir = await admin.query("select sum(tabungan)::int as saldo, sum(kas)::int as kas, count(*) filter(where kategori='Penarikan')::int as jumlah from bank.jurnal");
+  assert.deepEqual(akhir.rows[0], { saldo:5000, kas:85000, jumlah:1 });
+  console.log('Lulus: dua penarikan Rp15.000 bersamaan dari saldo Rp20.000. Satu ditolak, saldo Rp5.000 dan kas Rp85.000.');
 } finally {
   await Promise.allSettled(clients.map((client) => client.end()));
 }

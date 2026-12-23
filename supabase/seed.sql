@@ -9,6 +9,12 @@ insert into bank.anggota(id,nomor,nama,rt_id) values
  ('c1110000-0000-0000-0000-000000000002','KL-002','Ani Rahma','c1100000-0000-0000-0000-000000000012'),
  ('c1110000-0000-0000-0000-000000000012','KL-012','Budi Santoso','c1100000-0000-0000-0000-000000000010')
 on conflict (id) do nothing;
+-- Riwayat awal hanya untuk akun sintetis yang belum memiliki riwayat.
+insert into bank.keanggotaan(anggota,mulai,wilayah,status,alasan)
+select a.id,'2026-12-01',a.rt_id,'Aktif','Pembukaan akun latihan'
+from bank.anggota a where a.id in ('c1110000-0000-0000-0000-000000000001',
+  'c1110000-0000-0000-0000-000000000002','c1110000-0000-0000-0000-000000000012')
+  and not exists(select from bank.keanggotaan k where k.anggota=a.id);
 insert into bank.material(id,nama,satuan,presisi) values
  ('c1120000-0000-0000-0000-000000000001','Botol PET','kg',3),
  ('c1120000-0000-0000-0000-000000000002','Kardus','kg',3),

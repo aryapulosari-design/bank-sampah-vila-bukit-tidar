@@ -4,13 +4,112 @@ import 'package:bank_sampah/app/data.dart';
 import 'package:bank_sampah/app/demo.dart';
 import 'package:bank_sampah/app/rust_core.dart';
 import 'package:bank_sampah/app/theme.dart';
+import 'package:bank_sampah/features/anggota/resident.dart';
 import 'package:bank_sampah/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+// Uji formulir akun tanpa menghubungi Auth atau menyimpan kredensial nyata.
+class _AkunUji extends DemoStore {
+  @override
+  bool get demo => false;
+
+  @override
+  Future<Data> signIn(String email, String password) async {
+    if (email != 'warga@example.test' || password != 'uji-lokal') {
+      throw const BankError('Email atau kata sandi salah.');
+    }
+    return super.signIn('warga', '');
+  }
+}
+
+class _BukuWarga extends DemoStore {
+  @override
+  Future<dynamic> rpc(String name, [Data args = const {}]) async {
+    if (name != 'baca_rw') return super.rpc(name, args);
+    return {
+      'jurnal': [
+        {'tabungan': 20000},
+        {'tabungan': 10500},
+        {'tabungan': -10000},
+      ],
+      'bukti': [
+        for (final status in ['Menunggu Verifikasi', 'Disahkan', 'Dibatalkan'])
+          {
+            'status': status,
+            'baris': [
+              {'nilai': 1500},
+            ],
+          },
+      ],
+    };
+  }
+}
+
 void main() {
   setUpAll(initializeRustCore);
+
+  testWidgets('form akun, gagal masuk, masuk warga, dan keluar pada 360 px', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 800);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = _AkunUji();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storeProvider.overrideWithValue(store)],
+        child: const BankApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    Future<void> tekan(String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Pilih peran'), findsNothing);
+    expect(tester.widget<TextField>(fields.last).obscureText, isTrue);
+    await tekan('Masuk');
+    expect(find.text('Masukkan alamat email.'), findsOneWidget);
+    await tester.enterText(fields.first, 'warga@example.test');
+    await tester.enterText(fields.last, 'salah');
+    await tekan('Masuk');
+    expect(find.text('Email atau kata sandi salah.'), findsOneWidget);
+    expect(store.profile, isNull);
+    await tester.enterText(fields.last, 'uji-lokal');
+    await tekan('Masuk');
+    expect(find.text('Halo, Ani!'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Akun'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tekan('Keluar');
+    expect(store.profile, isNull);
+    expect(find.text('Masuk ke akun Anda'), findsOneWidget);
+    expect(tester.widget<TextField>(fields.last).controller!.text, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('saldo warga memisahkan setoran yang belum sah', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storeProvider.overrideWithValue(_BukuWarga())],
+        child: const MaterialApp(home: Scaffold(body: SaldoWarga('siti'))),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Rp20.500'), findsOneWidget);
+    expect(find.text('Menunggu verifikasi · Rp1.500'), findsOneWidget);
+  });
 
   test('jumlah menerima koma WIB dan menolak presisi yang berlebih', () {
     expect(normalizeQuantity('2,5', 2), '2.5');

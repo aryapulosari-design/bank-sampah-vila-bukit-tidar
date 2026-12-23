@@ -1,5 +1,9 @@
-
 # Dokumentasi Bank Sampah Klasik
+
+- [Buku latihan bergambar untuk kelompok KKN](../output/pdf/Panduan-Bank-Sampah-RW11.pdf) memuat enam akun web, tiga peran aplikasi dan demonstrasi lima menit.
+- [Hasil QA](QA-RW11.md) dan [log pengujian](LOG-QA-RW11.txt) memuat angka pembanding, bukti, perintah pengujian dan batas penggunaan.
+
+- [Layanan per nasabah, arsip dan serah terima RT ke RW](LAYANAN-RW11.md) mengikuti notulensi 23 Desember 2026.
 
 - [Hosting situs RW](HOSTING.md) menjelaskan pemasangan, pengujian, dan pemulihan.
 - [Referensi desain](desain/referensi-ui.txt) memuat arahan visual awal.

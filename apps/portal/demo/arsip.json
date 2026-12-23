@@ -1,0 +1,85 @@
+{
+  "kode": "RW11-20261027-01",
+  "tanggal": "2026-10-27",
+  "sumber": "Transkripsi lembar RW XI • 27 Oktober 2026 • 01",
+  "tertulis": 1637400,
+  "baris": [
+    {
+      "jenis": "Duplek",
+      "kg": "76.5",
+      "harga": 1000,
+      "tertulis": 76500,
+      "baku": "Duplek"
+    },
+    {
+      "jenis": "Kardus",
+      "kg": "196.5",
+      "harga": 2000,
+      "tertulis": 393000,
+      "baku": "Kardus"
+    },
+    {
+      "jenis": "HVS",
+      "kg": "110",
+      "harga": 2200,
+      "tertulis": 242000,
+      "baku": "HVS"
+    },
+    {
+      "jenis": "Botol / Bodong",
+      "kg": "181.5",
+      "harga": 4000,
+      "tertulis": 726000,
+      "ragu": true
+    },
+    {
+      "jenis": "Aqua Gelas",
+      "kg": "10",
+      "harga": 2500,
+      "tertulis": 25000,
+      "baku": "Aqua Gelas"
+    },
+    {
+      "jenis": "Bak Campur",
+      "kg": "62.5",
+      "harga": 1500,
+      "tertulis": 93750,
+      "baku": "Bak Campur"
+    },
+    {
+      "jenis": "Jerigen",
+      "kg": "10.5",
+      "harga": 4000,
+      "tertulis": 42000,
+      "baku": "Jerigen"
+    },
+    {
+      "jenis": "Omplong",
+      "kg": "10",
+      "harga": 2000,
+      "tertulis": 20000,
+      "baku": "Omplong"
+    },
+    {
+      "jenis": "Tutup Botol",
+      "kg": "5.5",
+      "harga": 2500,
+      "tertulis": 13750,
+      "baku": "Tutup Botol"
+    },
+    {
+      "jenis": "Botol Kaca",
+      "kg": "6",
+      "harga": 200,
+      "tertulis": 1200,
+      "baku": "Botol Kaca"
+    },
+    {
+      "jenis": "Mainan",
+      "kg": "6",
+      "harga": 700,
+      "tertulis": 4200,
+      "baku": "Mainan"
+    }
+  ]
+}

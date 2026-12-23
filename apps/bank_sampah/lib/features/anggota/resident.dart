@@ -1,10 +1,91 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/data.dart';
 import '../../app/theme.dart';
 import '../../shared/ui.dart';
 import '../setoran/setoran.dart';
+
+final _tabungan = FutureProvider.autoDispose.family<Data, String>(
+  (ref, account) async => asData(await ref.watch(storeProvider).rpc('baca_rw')),
+);
+
+class SaldoWarga extends ConsumerWidget {
+  const SaldoWarga(this.account, {super.key});
+  final String account;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = _tabungan(account);
+    return Panel(
+      child: ref
+          .watch(provider)
+          .when(
+            loading: () => const LinearProgressIndicator(),
+            error: (error, _) => Column(
+              children: [
+                Text(errorMessage(error)),
+                TextButton(
+                  onPressed: () => ref.invalidate(provider),
+                  child: const Text('Coba lagi'),
+                ),
+              ],
+            ),
+            data: (data) {
+              final journal = rows(data['jurnal']);
+              final pending = rows(data['bukti']).where(
+                (t) => const [
+                  'Menunggu Verifikasi',
+                  'Perlu Koreksi',
+                ].contains(t['status']),
+              );
+              final available = journal.fold<int>(
+                0,
+                (a, j) => a + (j['tabungan'] as int),
+              );
+              final waiting = pending
+                  .expand((t) => rows(t['baris']))
+                  .fold<int>(0, (a, b) => a + (b['nilai'] as num).toInt());
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(child: Text('Saldo Saya')),
+                      IconButton(
+                        tooltip: 'Perbarui saldo',
+                        onPressed: () => ref.invalidate(provider),
+                        icon: const Icon(Icons.refresh),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    rupiah(available),
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  Text('Menunggu verifikasi · ${rupiah(waiting)}'),
+                  ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    title: const Text('Mutasi tabungan'),
+                    children: [
+                      for (final j in journal.reversed)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text('${j['kategori']} · ${j['ref']}'),
+                          subtitle: Text(
+                            '${dateLabel(j['tanggal'])} · ${rupiah(j['tabungan'])}',
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+    );
+  }
+}
 
 class ResidentHome extends StatelessWidget {
   const ResidentHome(
@@ -70,6 +151,11 @@ class ResidentHome extends StatelessWidget {
           ],
         ),
       ),
+      if (appEnvironment != 'demo' &&
+          const bool.fromEnvironment('LAYANAN_RW')) ...[
+        const SizedBox(height: 16),
+        SaldoWarga(str(profile['id'])),
+      ],
       const SizedBox(height: 22),
       Row(
         children: [

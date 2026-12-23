@@ -1,6 +1,35 @@
 
 # Bank Sampah Klasik
 
+## Mulai di sini untuk demo kelompok
+
+**[Unduh satu paket untuk kelompok](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/archive/refs/heads/paket-demo-2026-12-23.zip)** · [Panduan bergambar 26 halaman](output/pdf/Panduan-Bank-Sampah-RW11.pdf) · [Hasil QA dan skenario uji](docs/QA-RW11.md) · [Log pengujian](docs/LOG-QA-RW11.txt)
+
+| Kebutuhan | Berkas dan langkah pertama |
+| --- | --- |
+| Demonstrasi RT, RW, warga dan kas | [Unduh web latihan](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-demo-2026-12-23/Web-Latihan-RW11.zip). Ekstrak ZIP, pasang Node.js beserta npm, buka **Mulai-Demo.cmd** di Windows dan tunggu sampai alamat muncul. |
+| Mencoba di Android | [Unduh APK demo](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-demo-2026-12-23/Bank-Sampah-Klasik-Demo.apk). Buka Bank Sampah Klasik Demo, lalu pilih Warga, Petugas timbang atau Bendahara. |
+| Membagi peran presentasi | Halaman 5 memuat akun, halaman 6 memuat pembagian peran dan halaman 26 memuat naskah lima menit. [Lihat semua berkas dan SHA-256](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/tree/paket-demo-2026-12-23). |
+
+Semua akun latihan tanpa kata sandi. Jalankan web dari laptop yang sama untuk memakai tautan di bawah. Urutan latihan dimulai dari [Siti](http://127.0.0.1:8211/bank-sampah/layanan/?akun=siti), [Petugas RT 01](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt01), [Pengurus RW](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw), lalu [Bendahara](http://127.0.0.1:8211/bank-sampah/layanan/?akun=bendahara). Coba juga [Rina](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rina), [RT 02](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt02) dan [Log Perubahan S-001](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw&menu=log&bukti=S-001).
+
+**Gunakan data rekaan.** APK dan Flutter Web memakai data pilot tersendiri. Setoran Siti dan verifikasi RW hanya ada di modul web latihan. Paket ini belum terhubung ke akun atau kas warga.
+
+## Modul layanan RW XI · 23 Desember 2026
+
+[Kebutuhan, alur, kamus data, API dan panduan latihan](docs/LAYANAN-RW11.md) mengikuti notulensi 23 Desember. Untuk mencoba arsip, tabungan per orang, verifikasi RT ke RW, kas dan Excel, jalankan dari direktori proyek dengan Node.js dan npm.
+
+```powershell
+npm --prefix apps/portal ci --ignore-scripts
+npm --prefix apps/portal start
+```
+
+Buka [modul latihan](http://127.0.0.1:8211/bank-sampah/layanan/) atau [portal lokal](http://127.0.0.1:8211/bank-sampah/). Pilih peran di kanan atas. Pengurus RW langsung melihat arsip 27 Oktober. Simulasi Siti dan transaksi Januari 2027 sudah dimuat di database latihan lokal `apps/portal/.latihan/rw11` dan bertahan setelah server dimulai ulang. Hanya gunakan data latihan. Di mesin baru, bangun portal dengan langkah Rust di bawah untuk memuat informasi publik pilot dan Flutter lama. Modul latihan sendiri tidak memerlukan build Flutter.
+
+Jalankan `npm --prefix apps/portal test` untuk pengujian PostgreSQL lokal dan `npm --prefix apps/portal run test:web` untuk tes Edge termasuk unduhan Excel. Pengujian memakai database sementara yang terpisah. Untuk staging, siapkan skema dan akun dahulu, kemudian gunakan opsi `-WithLayanan` pada build portal dengan konfigurasi staging. Statistik membutuhkan opsi tambahan `-WithStatistics`. Jangan salin folder demo atau database lokal ke hosting.
+
+## Pilot sebelumnya
+
 Layanan warga, petugas timbang, dan bendahara Vila Bukit Tidar, RW XI Kelurahan Merjosari. [Blueprint](docs/BLUEPRINT.md) memuat aturan operasional dan kriteria penerimaan.
 
 **[Cara hosting di situs RW](docs/HOSTING.md)** | [Rilis Google Play](docs/RILIS.md#google-play) | [Dokumentasi](docs/README.md)

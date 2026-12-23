@@ -1,6 +1,8 @@
 param(
     [string] $Config = (Join-Path $PSScriptRoot 'config.json'),
     [switch] $WithApp,
+    [switch] $WithLayanan,
+    [switch] $WithStatistics,
     [switch] $PlayStorePublished
 )
 
@@ -28,6 +30,7 @@ if ($WithApp) {
     $dist = Join-Path $target "rw/$($settings.mode)/bank-sampah"
     $app = Join-Path $PSScriptRoot '../bank_sampah'
     $defines = @()
+    if ($WithLayanan) { $defines += '--dart-define=LAYANAN_RW=true' }
     if ($settings.mode -cne 'demo') {
         $appConfig = Join-Path $app "config/$($settings.mode).json"
         $client = Get-Content -LiteralPath $appConfig -Raw | ConvertFrom-Json
@@ -36,7 +39,7 @@ if ($WithApp) {
             $client.SUPABASE_PUBLISHABLE_KEY -cne $publicSettings.publishableKey) {
             throw 'Lingkungan dan proyek Supabase portal harus sama dengan aplikasi.'
         }
-        $defines = @("--dart-define-from-file=$appConfig")
+        $defines += "--dart-define-from-file=$appConfig"
     }
     & (Join-Path $app 'build-rust.ps1') -Platform Web
     Push-Location $app
@@ -54,7 +57,16 @@ New-Item -ItemType Directory -Force -Path $dist | Out-Null
 wasm-bindgen (Join-Path $target 'wasm32-unknown-unknown/release/bank_sampah_portal.wasm') --target web --no-typescript --out-dir $dist --out-name portal
 if ($LASTEXITCODE -ne 0) { throw 'Pembuatan modul WebAssembly gagal.' }
 
-foreach ($file in @('index.html', 'portal.css', '_headers')) {
+if ($WithLayanan) {
+    if ($settings.mode -eq 'demo') { throw 'Jalankan npm start dari apps/portal untuk latihan dengan PostgreSQL lokal.' }
+    $publicSettings.layanan = $true
+    $publicSettings.statistik = [bool] $WithStatistics
+    $clientFolder = Join-Path $dist 'layanan'
+    New-Item -ItemType Directory -Force -Path $clientFolder | Out-Null
+    Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'layanan') -File | Copy-Item -Destination $clientFolder -Force
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'node_modules/exceljs/dist/exceljs.min.js') -Destination $clientFolder -Force
+}
+foreach ($file in @('index.html', 'portal.css', 'publik.mjs', '_headers')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $dist -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets') -Destination $dist -Recurse -Force
