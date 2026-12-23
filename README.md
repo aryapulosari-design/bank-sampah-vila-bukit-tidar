@@ -1,19 +1,19 @@
 
 # Bank Sampah Klasik
 
-## Mulai di sini untuk demo kelompok
+## Panduan penggunaan RW XI Merjosari
 
-**[Unduh satu paket untuk kelompok](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/archive/refs/heads/paket-demo-2026-12-23.zip)** · [Panduan bergambar 26 halaman](output/pdf/Panduan-Bank-Sampah-RW11.pdf) · [Hasil QA dan skenario uji](docs/QA-RW11.md) · [Log pengujian](docs/LOG-QA-RW11.txt)
+**[Panduan bergambar 26 halaman](output/pdf/Panduan-Bank-Sampah-RW11.pdf)** · [Unduh paket lengkap](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/archive/refs/heads/paket-rw11.zip) · [Hasil QA](docs/QA-RW11.md) · [Log pengujian](docs/LOG-QA-RW11.txt)
 
 | Kebutuhan | Berkas dan langkah pertama |
 | --- | --- |
-| Demonstrasi RT, RW, warga dan kas | [Unduh web latihan](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-demo-2026-12-23/Web-Latihan-RW11.zip). Ekstrak ZIP, pasang Node.js beserta npm, buka **Mulai-Demo.cmd** di Windows dan tunggu sampai alamat muncul. |
-| Mencoba di Android | [Unduh APK demo](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-demo-2026-12-23/Bank-Sampah-Klasik-Demo.apk). Buka Bank Sampah Klasik Demo, lalu pilih Warga, Petugas timbang atau Bendahara. |
-| Membagi peran presentasi | Halaman 5 memuat akun, halaman 6 memuat pembagian peran dan halaman 26 memuat naskah lima menit. [Lihat semua berkas dan SHA-256](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/tree/paket-demo-2026-12-23). |
+| Pencatatan setoran, tabungan dan kas | [Unduh web RW XI](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-rw11/Web-RW11.zip). Ekstrak ZIP, pasang Node.js beserta npm, lalu buka **Mulai-Web.cmd** pada Windows. |
+| Aplikasi Android | [Unduh APK](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-rw11/Bank-Sampah-Klasik-Android.apk). Panduan pemasangan dan menu warga, petugas timbang, serta bendahara ada di halaman 20–22. |
+| Pembagian tugas | Halaman 5 memuat hak akses, halaman 6 memuat alur setoran dan halaman 26 memuat lembar pemeriksaan akhir kegiatan. [Daftar berkas dan SHA-256](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/tree/paket-rw11). |
 
-Semua akun latihan tanpa kata sandi. Jalankan web dari laptop yang sama untuk memakai tautan di bawah. Urutan latihan dimulai dari [Siti](http://127.0.0.1:8211/bank-sampah/layanan/?akun=siti), [Petugas RT 01](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt01), [Pengurus RW](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw), lalu [Bendahara](http://127.0.0.1:8211/bank-sampah/layanan/?akun=bendahara). Coba juga [Rina](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rina), [RT 02](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt02) dan [Log Perubahan S-001](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw&menu=log&bukti=S-001).
+Setelah web berjalan, buka [portal](http://127.0.0.1:8211/bank-sampah/) atau [layanan RW](http://127.0.0.1:8211/bank-sampah/layanan/) di laptop yang sama. Tersedia akses lokal untuk [Siti](http://127.0.0.1:8211/bank-sampah/layanan/?akun=siti), [Rina](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rina), [RT 01](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt01), [RT 02](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt02), [Pengurus RW](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw) dan [Bendahara](http://127.0.0.1:8211/bank-sampah/layanan/?akun=bendahara). Pengurus RW dapat menelusuri [Log Perubahan S-001](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw&menu=log&bukti=S-001).
 
-**Gunakan data rekaan.** APK dan Flutter Web memakai data pilot tersendiri. Setoran Siti dan verifikasi RW hanya ada di modul web latihan. Paket ini belum terhubung ke akun atau kas warga.
+**Status paket lokal.** Akses tanpa kata sandi menggunakan data contoh. APK dan Flutter Web memiliki penyimpanan yang terpisah dari layanan RW. Paket belum terhubung ke akun warga. Hindari memasukkan data pribadi atau pembayaran nyata.
 
 ## Modul layanan RW XI · 23 Desember 2026
 
