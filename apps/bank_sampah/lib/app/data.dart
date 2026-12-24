@@ -20,6 +20,8 @@ abstract class BankStore {
   Future<bool> startGoogle() async => false;
   Stream<void> get signedOut => const Stream.empty();
   String? get accountEmail => null;
+  Future<void> resendConfirmation(String email) async =>
+      throw const BankError('Pengiriman ulang tidak tersedia.');
   Future<bool> register(String email, String password) async =>
       throw const BankError('Pendaftaran tidak tersedia.');
   Future<Data?> restore();
@@ -91,6 +93,20 @@ class SupabaseStore extends BankStore {
   }
 
   @override
+  Future<void> resendConfirmation(String email) async {
+    try {
+      await client.auth.resend(
+        type: OtpType.signup,
+        email: email.trim(),
+        emailRedirectTo: await _redirect(),
+      );
+    } catch (_) {
+      _callback.close();
+      rethrow;
+    }
+  }
+
+  @override
   Future<bool> startGoogle() async {
     const url = String.fromEnvironment('SUPABASE_URL');
     final settings = await http
@@ -127,10 +143,20 @@ class SupabaseStore extends BankStore {
       .where((event) => event.event == AuthChangeEvent.signedOut)
       .map((_) {});
 
+  Future<Data> _profile() async {
+    final profile = asData(await rpc('konteks_akun'));
+    if (profile['id'] != client.auth.currentUser?.id ||
+        !const {'warga', 'petugas', 'bendahara'}.contains(profile['peran'])) {
+      throw const BankError(
+        'Profil RW belum terhubung. Hubungi pengurus untuk mencocokkan akun.',
+      );
+    }
+    return profile;
+  }
+
   @override
-  Future<Data?> restore() async => client.auth.currentSession == null
-      ? null
-      : asData(await rpc('konteks_akun'));
+  Future<Data?> restore() async =>
+      client.auth.currentSession == null ? null : _profile();
 
   @override
   Future<Data> signIn(String email, String password) async {
@@ -139,7 +165,7 @@ class SupabaseStore extends BankStore {
       email: email.trim(),
       password: password,
     );
-    return asData(await rpc('konteks_akun'));
+    return _profile();
   }
 
   @override
@@ -305,11 +331,21 @@ String errorMessage(Object error) {
       'over_email_send_rate_limit' || 'over_request_rate_limit' =>
         'Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.',
       'user_already_exists' => 'Coba masuk dengan email yang sama.',
-      'email_not_confirmed' => 'Konfirmasi email sebelum masuk.',
+      'email_not_confirmed' => 'Email belum terkonfirmasi. Buka tautan terbaru atau kirim ulang email konfirmasi.',
+      'otp_expired' ||
+      'flow_state_expired' ||
+      'flow_state_not_found' ||
+      'bad_code_verifier' => 'Tautan sudah dipakai atau kedaluwarsa. Coba masuk dengan kata sandi. Jika belum terkonfirmasi, kirim ulang email.',
+      'email_address_not_authorized' => 'Pengiriman email belum tersedia untuk alamat ini. Hubungi pengurus untuk mengatur layanan email.',
+      'unexpected_failure' when error.message.toLowerCase().contains('email') =>
+        'Server gagal mengirim email. Coba lagi nanti atau hubungi pengurus.',
       _ => 'Sesi masuk tidak tersedia. Coba lagi atau hubungi pengurus.',
     };
   }
   if (error is PostgrestException) {
+    if (error.code == 'PGRST202' && error.message.contains('konteks_akun')) {
+      return 'Layanan pemeriksaan peran RW belum tersedia. Akun sudah masuk. Pengurus perlu memeriksa konfigurasi database.';
+    }
     if (const ['PT400', 'PT403', 'PT404', 'PT409'].contains(error.code)) {
       return error.message;
     }

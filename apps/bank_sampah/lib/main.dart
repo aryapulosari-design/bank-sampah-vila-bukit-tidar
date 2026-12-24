@@ -96,6 +96,9 @@ class _AccessGateState extends ConsumerState<AccessGate> {
   final confirm = TextEditingController();
   final form = GlobalKey<FormState>();
   bool registering = false;
+  Timer? resendTimer;
+  int resendWait = 0;
+  final top = ScrollController();
   String? notice;
   late final StreamSubscription<void> subscription;
   StreamSubscription<void>? googleSubscription;
@@ -126,17 +129,75 @@ class _AccessGateState extends ConsumerState<AccessGate> {
             authenticate(store.restore);
           }
         },
-        onError: (_) {
+        onError: (Object e) {
           if (mounted && profile == null) {
-            setState(
-              () => error =
-                  'Konfirmasi akun belum berhasil. Silakan masuk kembali.',
-            );
+            setState(() {
+              notice = null;
+              error = 'Tautan belum bisa membuka sesi. Coba masuk dengan email dan kata sandi. Jika email belum terkonfirmasi, minta tautan baru.';
+            });
+            showFeedback();
           }
         },
       );
     }
     authenticate(store.restore);
+  }
+
+  void showFeedback() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && top.hasClients) top.jumpTo(0);
+    });
+  }
+
+  void startCooldown() {
+    resendTimer?.cancel();
+    resendWait = 60;
+    resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || resendWait <= 1) timer.cancel();
+      if (mounted) setState(() => resendWait--);
+    });
+  }
+
+  bool validEmail(String? value) =>
+      RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value?.trim() ?? '');
+
+  Future<void> resend() async {
+    final address = email.text.trim();
+    if (!validEmail(address)) {
+      setState(() {
+        error = 'Isi alamat email yang dipakai saat mendaftar.';
+        notice = null;
+      });
+      showFeedback();
+      return;
+    }
+    if (busy || resendWait > 0) return;
+    setState(() {
+      busy = true;
+      notice = error = null;
+    });
+    try {
+      await store.resendConfirmation(address);
+      if (!mounted) return;
+      startCooldown();
+      notice =
+          'Jika akun belum dikonfirmasi, cek email di $address. Buka tautan terbaru di HP ini, lalu masuk dengan kata sandi.';
+    } catch (e) {
+      if (mounted) error = errorMessage(e);
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+        showFeedback();
+      }
+    }
+  }
+
+  void openPractice() {
+    password.clear();
+    confirm.clear();
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const _PracticeSession()));
   }
 
   Future<void> authenticate(Future<Data?> Function() login) async {
@@ -176,7 +237,10 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         setState(() => error = errorMessage(e));
       }
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+        if (notice != null || error != null) showFeedback();
+      }
     }
   }
 
@@ -195,13 +259,15 @@ class _AccessGateState extends ConsumerState<AccessGate> {
 
   Future<Data?> submit() async {
     if (!registering) return store.signIn(email.text, password.text);
-    final signedIn = await store.register(email.text, password.text);
+    final address = email.text.trim();
+    final signedIn = await store.register(address, password.text);
     if (!mounted) return null;
     registering = false;
     hidePassword = true;
     if (signedIn) return store.restore();
+    startCooldown();
     notice =
-        'Cek kotak masuk dan spam di ${email.text.trim()}. Buka tautan konfirmasi di perangkat ini, lalu kembali ke aplikasi untuk masuk.';
+        'Cek kotak masuk dan spam di $address. Buka tautan terbaru di perangkat ini. Jika aplikasi tidak terbuka otomatis, kembali dan masuk dengan kata sandi. Tidak perlu daftar lagi.';
     return null;
   }
 
@@ -217,7 +283,10 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         throw const BankError('Halaman masuk Google tidak bisa dibuka.');
       }
     } catch (e) {
-      if (mounted) setState(() => error = errorMessage(e));
+      if (mounted) {
+        setState(() => error = errorMessage(e));
+        showFeedback();
+      }
     } finally {
       if (mounted) {
         setState(() => busy = false);
@@ -253,6 +322,8 @@ class _AccessGateState extends ConsumerState<AccessGate> {
 
   @override
   void dispose() {
+    resendTimer?.cancel();
+    top.dispose();
     subscription.cancel();
     googleSubscription?.cancel();
     confirm.dispose();
@@ -268,6 +339,7 @@ class _AccessGateState extends ConsumerState<AccessGate> {
       return BankShell(
         key: ValueKey(active['id']),
         profile: active,
+        simulation: store.demo,
         signOut: signOut,
       );
     }
@@ -285,11 +357,21 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                   const Align(alignment: Alignment.centerLeft, child: Brand()),
                   const SizedBox(height: 32),
                   Text(
-                    'Akun Anda',
+                    'Berhasil masuk',
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 8),
                   SelectableText(account),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Akses data RW',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Setoran dan saldo hanya tersedia setelah pengurus menghubungkan akun ini dengan anggota RW. Jangan mendaftar ulang.',
+                    style: TextStyle(color: muted),
+                  ),
                   const SizedBox(height: 20),
                   FeedbackLine(
                     busy ? 'Memeriksa akses RW…' : error ?? 'Akun belum terhubung dengan data RW. Hubungi pengurus.',
@@ -302,6 +384,11 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                   TextButton(
                     onPressed: busy ? null : signOut,
                     child: const Text('Keluar'),
+                  ),
+                  const Divider(),
+                  TextButton(
+                    onPressed: busy ? null : openPractice,
+                    child: const Text('Coba dengan akun latihan'),
                   ),
                 ],
               ),
@@ -355,6 +442,12 @@ class _AccessGateState extends ConsumerState<AccessGate> {
           FeedbackLine(error!, error: true),
           const SizedBox(height: 14),
         ],
+        if (simulation && Navigator.of(context).canPop())
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.arrow_back),
+            label: const Text('Kembali ke akun asli'),
+          ),
         if (simulation)
           for (final (role, label, purpose, icon) in [
             (
@@ -400,7 +493,7 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                   email,
                   keyboard: TextInputType.emailAddress,
                   validate: (v) =>
-                      str(v).contains('@') ? null : 'Masukkan alamat email.',
+                      validEmail(v) ? null : 'Masukkan alamat email.',
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -480,6 +573,28 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                         : 'Belum punya akun? Daftar',
                   ),
                 ),
+                if (!registering) ...[
+                  TextButton(
+                    onPressed: busy || resendWait > 0 ? null : resend,
+                    child: Text(
+                      resendWait == 0
+                          ? 'Kirim ulang email konfirmasi'
+                          : 'Kirim ulang dalam $resendWait detik',
+                    ),
+                  ),
+                  const Divider(),
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : openPractice,
+                    icon: const Icon(LucideIcons.users, size: 18),
+                    label: const Text('Coba dengan akun latihan'),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Tiga peran dengan data contoh. Tidak mengubah data RW.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: muted, fontSize: 12),
+                  ),
+                ],
               ],
             ),
           ),
@@ -502,6 +617,7 @@ class _AccessGateState extends ConsumerState<AccessGate> {
           builder: (context, size) {
             return Center(
               child: SingleChildScrollView(
+                controller: top,
                 padding: EdgeInsets.all(wide ? 36 : 18),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1100),
@@ -584,6 +700,51 @@ class _AccessGateState extends ConsumerState<AccessGate> {
       ),
     );
   }
+}
+
+// A separate container and navigator keep every route, query and mutation
+// in the practice session away from the signed-in Supabase client.
+class _PracticeSession extends StatefulWidget {
+  const _PracticeSession();
+  @override
+  State<_PracticeSession> createState() => _PracticeSessionState();
+}
+
+class _PracticeSessionState extends State<_PracticeSession> {
+  late final container = ProviderContainer(
+    overrides: [storeProvider.overrideWithValue(DemoStore())],
+  );
+
+  @override
+  void dispose() {
+    container.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => UncontrolledProviderScope(
+    container: container,
+    child: NavigatorPopHandler<Object?>(
+      onPopWithResult: (result) => navigation.currentState?.pop(result),
+      child: Navigator(
+        key: navigation,
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                tooltip: 'Kembali ke akun asli',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              title: const Text('Akun latihan'),
+            ),
+            body: const AccessGate(),
+          ),
+        ),
+      ),
+    ),
+  );
+  final navigation = GlobalKey<NavigatorState>();
 }
 
 class _WelcomePhoto extends StatelessWidget {

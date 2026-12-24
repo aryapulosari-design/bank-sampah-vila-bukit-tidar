@@ -26,6 +26,13 @@ class _AkunUji extends DemoStore {
 
 class _Pendaftaran extends _AkunUji {
   String? registered;
+  String? resent;
+
+  @override
+  Future<void> resendConfirmation(String email) async {
+    resent = email;
+  }
+
   @override
   bool get googleEnabled => true;
 
@@ -132,12 +139,56 @@ void main() {
     await tester.enterText(fields.last, 'uji-lokal');
     await tap('Buat akun');
     expect(store.registered, 'warga@example.test');
-    expect(find.textContaining('Cek kotak masuk'), findsOneWidget);
+    expect(find.textContaining('Kirim ulang dalam'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 61));
+    await tester.pumpAndSettle();
+    await tester.enterText(fields.first, 'siti @example.test');
+    await tap('Kirim ulang email konfirmasi');
+    expect(store.resent, isNull);
+    await tester.enterText(fields.first, 'siti.sampah@example.test');
+    await tap('Kirim ulang email konfirmasi');
+    expect(store.resent, 'siti.sampah@example.test');
+    expect(find.textContaining('Kirim ulang dalam'), findsOneWidget);
+    expect(find.textContaining('Jika akun belum dikonfirmasi'), findsOneWidget);
     expect(find.text('Masuk ke akun Anda'), findsOneWidget);
     expect(tester.widget<TextField>(fields.last).controller!.text, isEmpty);
     expect(store.profile, isNull);
     expect(tester.takeException(), isNull);
   });
+
+  for (final role in ['Warga', 'Petugas timbang', 'Bendahara']) {
+    testWidgets('latihan $role tetap terpisah dari akun RW', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 800);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final online = _TanpaAkses();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [storeProvider.overrideWithValue(online)],
+          child: const BankApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Berhasil masuk'), findsOneWidget);
+      for (final label in ['Coba dengan akun latihan', role]) {
+        await tester.ensureVisible(find.text(label));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Simulasi'), findsOneWidget);
+      expect(find.text('Pilih peran'), findsNothing);
+      if (role == 'Warga') expect(find.text('Halo, Ani!'), findsOneWidget);
+      expect(online.profile, isNull);
+      await tester.tap(find.byTooltip('Kembali ke akun asli'));
+      await tester.pumpAndSettle();
+      expect(find.text('Berhasil masuk'), findsOneWidget);
+      expect(find.text('Peran RW belum aktif.'), findsOneWidget);
+      expect(online.accountEmail, 'warga@example.test');
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('akun tanpa peran hanya dapat memeriksa akses atau keluar', (
     tester,

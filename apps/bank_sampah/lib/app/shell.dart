@@ -14,7 +14,13 @@ import 'theme.dart';
 typedef Destination = ({String label, IconData icon, Widget page});
 
 class BankShell extends StatefulWidget {
-  const BankShell({super.key, required this.profile, required this.signOut});
+  const BankShell({
+    super.key,
+    required this.profile,
+    required this.signOut,
+    this.simulation = false,
+  });
+  final bool simulation;
   final Data profile;
   final VoidCallback signOut;
   @override
@@ -31,7 +37,7 @@ class _BankShellState extends State<BankShell> {
     final name = str(widget.profile['nama']);
     final desktop =
         MediaQuery.sizeOf(context).width >= 1024 && role == 'bendahara';
-    final simulation = appEnvironment == 'demo';
+    final simulation = widget.simulation;
     final roleLabel = switch (role) {
       'petugas' => 'Petugas timbang',
       'warga' => 'Warga',
