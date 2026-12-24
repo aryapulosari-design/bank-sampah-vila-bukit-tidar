@@ -1,17 +1,33 @@
-# Bank Sampah Klasik RW 11 · Android 1.0.3
+# Bank Sampah Klasik RW 11 · Android 1.0.4
 
-[Unduh APK untuk Android](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.3.apk) · [Periksa SHA-256](SHA256SUMS.txt)
+[Unduh APK 1.0.4](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.4.apk) · [Periksa SHA-256](SHA256SUMS.txt)
 
-**Sudah memasang 1.0.2?** Unduh 1.0.3 dan pilih **Perbarui**. Tidak perlu menghapus aplikasi lama. Ikon rumah hijau dengan botol putih digunakan pada layar utama, ikon bulat dan layar pembuka. Jika ikon belum berubah, periksa versi di Info aplikasi, lalu coba buka dari daftar semua aplikasi.
+Jika versi 1.0.2 atau 1.0.3 sudah terpasang, pilih **Perbarui**. Buka **Bank Sampah Klasik** dengan ikon rumah hijau dan botol putih. Berkas di GitHub memerlukan akses ke repositori.
 
-1. Masuk ke GitHub dengan akun yang memiliki akses ke repositori ini. Buka tautan di atas di peramban HP dan pasang berkas APK.
-2. Buka **Bank Sampah Klasik**. Jika versi **Lokal** masih terpasang, keduanya bisa dibedakan dari nama aplikasi.
-3. Pilih **Belum punya akun? Daftar**. Gunakan email sendiri dan kata sandi baru minimal delapan karakter.
-4. Buka tautan konfirmasi di HP yang sama, lalu kembali ke aplikasi dan masuk dengan email tersebut. Jika peramban tidak otomatis membuka aplikasi, coba masuk secara manual setelah email terkonfirmasi.
-5. Jika muncul **Akun Anda**, periksa status akses RW. Pendaftaran tidak memberikan peran pengurus. Jangan masukkan transaksi nyata selama pengujian.
+## Sudah mendaftar?
 
-## Status pengujian 24 Desember 2026
+1. Isi email dan kata sandi yang dipakai saat daftar, lalu pilih **Masuk**.
+2. Jika diminta verifikasi, periksa alamat email di formulir. Pilih **Kirim ulang email konfirmasi** satu kali.
+3. Buka email terbaru di HP yang sama. Cek juga folder spam. Hindari membuka tautan lama atau membagikannya.
+4. Tekan tautan konfirmasi. Jika Android menawarkan pilihan aplikasi, pilih **Bank Sampah Klasik**. Bila perlu, kembali ke aplikasi lalu pilih **Masuk** dengan kata sandi semula.
 
-Aplikasi terhubung ke Supabase RW 11. Pendaftaran email aktif dan perlu konfirmasi. Login Google menunggu aktivasi penyedia OAuth di Supabase. Pengalihan tautan konfirmasi dan akses pembukuan masih perlu diuji menggunakan akun yang sah di HP.
+## Baru pertama kali menggunakan aplikasi?
 
-Sertifikat APK 1.0.3 cocok dengan versi 1.0.2. Ikon, izin internet, dan modul untuk tiga arsitektur Android sudah diperiksa di APK. Sembilan pengujian Flutter lulus sebelum pembaruan ikon. Hasil ini mencakup formulir daftar, konfirmasi kata sandi, pembatasan akses, masuk dan keluar, serta sejumlah alur transaksi menggunakan data uji. Pemeriksaan statis Flutter lulus. Kode sumber tersedia di [d4418d2](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/commit/d4418d2).
+Pilih **Belum punya akun? Daftar**, isi email aktif dan kata sandi minimal delapan karakter, ulangi kata sandi, lalu pilih **Buat akun**. Buka email konfirmasi di HP yang sama dan lanjutkan seperti langkah 4.
+
+| Yang muncul | Langkah berikutnya |
+| --- | --- |
+| Berhasil masuk, akses RW belum aktif | Login berhasil. Jangan daftar lagi. Minta pengurus mencocokkan akun dengan keanggotaan dan pilih **Periksa akses**. |
+| Tautan lama membuka localhost | Kembali ke aplikasi, coba masuk. Jika masih diminta verifikasi, minta tautan baru dari APK 1.0.4. |
+| Tidak menerima email atau terlalu banyak permintaan | Cek folder spam dan alamat tujuan. Tunggu sebelum mencoba lagi. Pengurus perlu memastikan layanan email sudah mendukung alamat warga. |
+| Layanan pemeriksaan peran RW belum tersedia | Pengurus perlu memeriksa pemasangan database. Mendaftar ulang tidak akan memperbaikinya. |
+
+## Status pengujian · 24 Desember 2026
+
+Alamat kembali aplikasi Android telah disimpan dan diverifikasi di Supabase. Login Google belum aktif. Pengirim email bawaan Supabase terbatas untuk anggota tim proyek. [Panduan SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp).
+
+Enam belas tes otomatis lulus, termasuk alur email belum terkonfirmasi, kirim ulang, profil berbeda, peran belum tersedia, dan keluar. Pengujian SDK menggunakan respons terkontrol. Keberhasilan setiap akun tetap perlu dikonfirmasi di perangkat pemilik.
+
+Untuk mencoba menu saat akses RW belum tersedia, pilih **Coba dengan akun latihan**, lalu pilih **Warga**, **Petugas timbang**, atau **Bendahara**. Data latihan tersimpan sementara dan terpisah dari data RW.
+
+[Kode sumber versi ini](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/commit/e077dd6)
