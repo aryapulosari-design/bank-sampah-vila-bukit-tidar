@@ -15,6 +15,22 @@ Jika koneksi gagal, aplikasi tetap dapat dibuka. Tekan **Cek pembaruan** untuk m
 
 Pembaruan APK tidak mengubah peran akun, harga, saldo atau transaksi di server. Untuk memahami tugas masing-masing pengguna, buka **Panduan peran**.
 
+## Bukti pengujian 24 Desember 2026
+
+Pembaruan dari 1.0.6 (versi uji) ke 1.0.7 (kode 8) berhasil pada emulator Android RW11QA. Aplikasi menawarkan versi baru sebelum login, mengunduhnya dari repositori publik dan memeriksa paket. Setelah izin dan persetujuan diberikan di emulator, Android memasang versi 1.0.7. Pemeriksaan manual kemudian menyatakan versinya sudah terbaru. Pengujian ini tidak menggunakan HP warga.
+
+| Tawaran otomatis | Konfirmasi Android | Versi terbaru |
+| --- | --- | --- |
+| <img src="android-107/prompt2.png" width="220" alt="Tawaran pembaruan otomatis"> | <img src="android-107/confirm107.png" width="220" alt="Android meminta konfirmasi"> | <img src="android-107/upToDate107.png" width="220" alt="Versi 1.0.7 sudah terbaru"> |
+
+[Panduan peran pada layar HP](android-107/roles107.png) menjelaskan urutan kerja dan cara mengajukan koreksi. Pengurus masih perlu menyepakati pembagian wewenang akhir.
+
+Paket publik berhasil diunduh tanpa kredensial GitHub. Ukurannya 63.272.804 byte dan tanda tangan APK v2 valid. SHA-256 hasil unduhan sama dengan berkas lokal dan metadata rilis.
+
+    f894dd1ddf0b741c0814fc828d898b5a71876292ba453ccc1712a189751513d4
+
+Seluruh 30 tes Flutter lulus. Ketujuh tes pada berkas pengujian pembaruan juga lulus dengan konfigurasi produksi. Sebagian tes tercakup di kedua rangkaian. Analisis kode aplikasi dan pengujian tidak menemukan masalah.
+
 ## Untuk pengelola rilis
 
 Gunakan paket produksi dengan nama aplikasi dan sertifikat lama. Naikkan versi dan kode di `apps/bank_sampah/pubspec.yaml`. Jalankan pengujian Flutter biasa dan pengujian khusus Android dari folder aplikasi.
