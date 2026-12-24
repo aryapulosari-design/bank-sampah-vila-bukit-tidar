@@ -15,6 +15,7 @@ import 'app/shell.dart';
 import 'app/theme.dart';
 import 'features/setoran/setoran.dart';
 import 'shared/forms.dart';
+import 'shared/jenis_rekap.dart';
 import 'shared/ui.dart';
 
 Future<void> main() async {
@@ -96,6 +97,7 @@ class _AccessGateState extends ConsumerState<AccessGate> {
   final confirm = TextEditingController();
   final form = GlobalKey<FormState>();
   bool registering = false;
+  Future<bool>? googleStatus;
   Timer? resendTimer;
   int resendWait = 0;
   final top = ScrollController();
@@ -267,7 +269,7 @@ class _AccessGateState extends ConsumerState<AccessGate> {
     if (signedIn) return store.restore();
     startCooldown();
     notice =
-        'Cek kotak masuk dan spam di $address. Buka tautan terbaru di perangkat ini. Jika aplikasi tidak terbuka otomatis, kembali dan masuk dengan kata sandi. Tidak perlu daftar lagi.';
+        'Cek kotak masuk dan spam di $address. Buka tautan terbaru di perangkat ini. Jika email sudah dikonfirmasi, langsung pilih Masuk. Tidak perlu daftar lagi.';
     return null;
   }
 
@@ -385,6 +387,8 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                     onPressed: busy ? null : signOut,
                     child: const Text('Keluar'),
                   ),
+                  const SizedBox(height: 12),
+                  const JenisRekap(),
                   const Divider(),
                   TextButton(
                     onPressed: busy ? null : openPractice,
@@ -481,7 +485,9 @@ class _AccessGateState extends ConsumerState<AccessGate> {
               ),
             ),
             const SizedBox(height: 8),
-          ]
+          ],
+        if (simulation)
+          const JenisRekap()
         else
           Form(
             key: form,
@@ -555,13 +561,46 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                 ),
                 if (store.googleEnabled) ...[
                   const SizedBox(height: 10),
-                  OutlinedButton(
-                    onPressed: busy ? null : startGoogle,
-                    child: Text(
-                      registering
-                          ? 'Daftar dengan Google'
-                          : 'Masuk dengan Google',
-                    ),
+                  FutureBuilder<bool>(
+                    future: googleStatus ??= store.googleAvailable(),
+                    builder: (context, status) {
+                      if (status.connectionState != ConnectionState.done) {
+                        return const LinearProgressIndicator();
+                      }
+                      if (status.data == true) {
+                        return OutlinedButton(
+                          onPressed: busy ? null : startGoogle,
+                          child: Text(
+                            registering
+                                ? 'Daftar dengan Google'
+                                : 'Masuk dengan Google',
+                          ),
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              status.hasError
+                                  ? 'Status Google belum bisa diperiksa.'
+                                  : 'Google belum aktif. Gunakan email.',
+                              style: const TextStyle(
+                                color: muted,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: busy
+                                ? null
+                                : () => setState(() {
+                                    googleStatus = store.googleAvailable();
+                                  }),
+                            child: const Text('Cek lagi'),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ],
                 const SizedBox(height: 6),

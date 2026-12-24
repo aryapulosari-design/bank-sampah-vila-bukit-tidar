@@ -4,7 +4,7 @@
 
 Satu entri timbangan harus cukup untuk bukti pribadi, serah terima, tabungan, stok dan rekap. Pilot 1 Desember memakai Flutter, Supabase Auth, fungsi PostgreSQL, Rust dan portal HTML. Pilot mencatat stok langsung dan belum menetapkan hak tabungan pribadi. Alur berikut menjadi jalur uji terpisah dengan pemeriksaan RW. Pertahankan riwayat pilot. Jangan mengoperasikan dua jalur input untuk kegiatan yang sama.
 
-Berdasarkan transkripsi di notulensi dan prompt, 27 Oktober 2026 adalah tanggal satu lembar. Sebelas perkalian menghasilkan 675 kg dan Rp1.637.400, cocok dengan nilai tertulis. Nomor RW11-20261027-01 hanya kunci internal. Tidak ada bukti jumlah orang, jumlah setoran, RT, periode penuh, tanggal jual atau tanggal bayar. Foto asli tidak tersedia untuk pemeriksaan visual. Kolom yang belum diketahui tetap kosong. Arsip tidak pernah menghasilkan mutasi.
+Berdasarkan transkripsi di notulensi dan prompt, 27 Oktober 2026 adalah tanggal satu lembar. Sebelas perkalian menghasilkan 675 kg dan Rp1.637.400, cocok dengan nilai tertulis. Nomor RW11-20261027-01 hanya kunci internal. Tidak ada bukti jumlah orang, jumlah setoran, RT, periode penuh, tanggal jual atau tanggal bayar. Foto sudah dibandingkan dengan sebelas baris arsip. Ejaan “Botol / Bodong” pada baris keempat masih perlu konfirmasi pengurus. Kolom yang belum diketahui tetap kosong. Arsip tidak pernah menghasilkan mutasi.
 
 **Keputusan RW sebelum penggunaan nyata**
 

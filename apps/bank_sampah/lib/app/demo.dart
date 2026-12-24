@@ -3,14 +3,18 @@ import 'dart:convert';
 import 'package:uuid/uuid.dart';
 
 import 'data.dart';
+import 'jenis_rw.dart';
 import 'rust_core.dart';
 
 class DemoStore extends BankStore {
+  // Bukti awal hanya memakai lima material latihan yang lama.
+  static const initialMaterialCount = 5;
+
   DemoStore() {
     final now = wibNow();
     for (var i = 0; i < 18; i++) {
       final member = members[i % members.length],
-          material = catalog[i % catalog.length];
+          material = catalog[i % initialMaterialCount];
       final day = (now.day - i % 6).clamp(1, now.day);
       final collective = i % 4 == 2;
       deposits.add({
@@ -116,6 +120,15 @@ class DemoStore extends BankStore {
       'presisi': 3,
       'aktif': true,
     },
+    for (final item in jenisRekapOktober.entries)
+      if (item.key != 'kardus')
+        {
+          'id': item.key,
+          'nama': item.value,
+          'satuan': 'kg',
+          'presisi': 3,
+          'aktif': true,
+        },
   ];
   final deposits = <Data>[],
       sales = <Data>[],

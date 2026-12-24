@@ -63,7 +63,12 @@ export async function serve({ port = 0, folder } = {}) {
         if (name === 'contoh_arsip' && who === 'rw') return respond(200, dokumen);
         return respond(200, await rpc(who, name, args));
       }
-      if (route === 'config.json') return respond(200, { mode: 'demo', latihan: true });
+      if (route === 'config.json')
+        return respond(200, {
+          mode: 'demo',
+          latihan: true,
+          jenisArsip: dokumen.baris.map((b) => b.jenis),
+        });
       if (route === 'layanan/exceljs.min.js')
         return respond(
           200,

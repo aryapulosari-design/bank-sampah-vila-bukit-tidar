@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../app/data.dart';
 import '../../shared/forms.dart';
 import '../../shared/ui.dart';
+import '../../shared/jenis_rekap.dart';
 import '../setoran/setoran.dart';
 
 class ContentPage extends StatefulWidget {
@@ -52,6 +53,8 @@ class CatalogPage extends StatelessWidget {
         'Katalog material',
         'Tentukan satuan dan ketelitian timbang tiap material yang diterima.',
       ),
+      SizedBox(height: 14),
+      JenisRekap(),
       SizedBox(height: 14),
       ContentList(kind: 'material'),
     ],

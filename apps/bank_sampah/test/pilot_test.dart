@@ -102,7 +102,51 @@ class _BukuWarga extends DemoStore {
   }
 }
 
+class _ProviderUji extends _Pendaftaran {
+  bool active = false;
+  @override
+  Future<bool> googleAvailable() async => active;
+}
+
 void main() {
+  testWidgets('Google nonaktif lalu status diperbarui', (tester) async {
+    final store = _ProviderUji();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storeProvider.overrideWithValue(store)],
+        child: const BankApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Google belum aktif. Gunakan email.'), findsOneWidget);
+    expect(find.text('Masuk dengan Google'), findsNothing);
+    store.active = true;
+    final button = find.text('Cek lagi');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk dengan Google'), findsOneWidget);
+  });
+
+  testWidgets('Akun tanpa peran dapat membuka daftar tanpa data transaksi', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storeProvider.overrideWithValue(_TanpaAkses())],
+        child: const BankApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final daftar = find.text('11 jenis sampah RW 11');
+    await tester.ensureVisible(daftar);
+    await tester.tap(daftar);
+    await tester.pumpAndSettle();
+    expect(find.text('Duplek'), findsOneWidget);
+    expect(find.text('Mainan'), findsOneWidget);
+    expect(find.text('kg'), findsNWidgets(11));
+    expect(find.textContaining('Rp'), findsNothing);
+  });
   setUpAll(initializeRustCore);
 
   testWidgets('daftar pada HP memeriksa sandi dan menunggu konfirmasi', (

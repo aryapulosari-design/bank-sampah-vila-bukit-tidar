@@ -137,7 +137,9 @@ let db,
 const list = (k) => db[k] || [],
   is = (role) => db.peran === role;
 const tanggal = (title = 'Tanggal', v = today) => input(title, 'tanggal', 'date', v);
-const sources = () => unique(list('tarif'), 'jenis');
+const sources = () => [
+  ...new Set([...unique(list('tarif'), 'jenis'), ...(cfg.latihan ? cfg.jenisArsip ?? [] : [])]),
+];
 const price = (type, d) => list('tarif').find((t) => t.jenis === type && t.mulai <= d)?.harga;
 const nameOf = (id) => list('anggota').find((a) => a.nasabah === id)?.nama || id;
 const identity = (id) => x(nameOf(id)) + ' · ' + x(id);
@@ -1040,7 +1042,7 @@ function calculate(strict = false) {
     box.querySelector('.error').textContent = strict || weight ? problem : '';
     box.querySelector('output').textContent = harga
       ? rp(harga) + '/kg' + (grams ? ' · ' + rp(value) : '')
-      : 'Tarif belum tersedia';
+      : 'Tarif belum tersedia. Minta pengurus menetapkan harga untuk tanggal ini.';
     if (!problem) {
       total += value;
       g += grams;

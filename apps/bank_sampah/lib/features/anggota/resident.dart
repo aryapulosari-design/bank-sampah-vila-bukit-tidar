@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../app/data.dart';
 import '../../app/theme.dart';
 import '../../shared/ui.dart';
+import '../../shared/jenis_rekap.dart';
 import '../setoran/setoran.dart';
 
 final _tabungan = FutureProvider.autoDispose.family<Data, String>(
@@ -324,6 +325,8 @@ class ResidentSchedule extends StatelessWidget {
                 ),
               ),
       ),
+      const SizedBox(height: 20),
+      const JenisRekap(),
       const SizedBox(height: 20),
       Text('Berita RW', style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 8),

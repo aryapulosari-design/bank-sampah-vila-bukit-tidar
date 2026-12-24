@@ -117,6 +117,16 @@ try {
   await click('Catat Setoran');
   await p.locator('[name=query]').fill('siti');
   await p.locator('[name=nasabah]').selectOption('N-001');
+  const jenis = p.locator('.material select').first();
+  const pilihan = await jenis.locator('option').allTextContents();
+  const arsip = JSON.parse(await readFile('demo/arsip.json', 'utf8'));
+  assert.equal(arsip.baris.length, 11);
+  for (const { jenis: nama } of arsip.baris)
+    assert.equal(pilihan.filter((n) => n === nama).length, 1, nama);
+  await jenis.selectOption('Duplek');
+  await p.getByText(/Tarif belum tersedia/).first().waitFor({ timeout: 4000 });
+  await jenis.selectOption('Botol PET');
+  console.log('11 jenis rekap tersedia tanpa duplikat dan tanpa mengambil tarif lama.');
   await p.locator('[name=kg]').fill('2,5');
   await click('Tambah Jenis');
   await p.locator('.material select').last().selectOption('Kardus');

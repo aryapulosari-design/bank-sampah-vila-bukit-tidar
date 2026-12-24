@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +18,7 @@ const pageSize = 50;
 abstract class BankStore {
   bool get demo => false;
   bool get googleEnabled => false;
+  Future<bool> googleAvailable() async => googleEnabled;
   Stream<void> get signedIn => const Stream.empty();
   Future<bool> startGoogle() async => false;
   Stream<void> get signedOut => const Stream.empty();
@@ -64,6 +67,9 @@ class SupabaseStore extends BankStore {
 
   Future<String> _redirect() async {
     if (kIsWeb) return Uri.base.resolve(Uri.base.path).toString();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return 'id.merjosari.rw11.$appEnvironment://login-callback/';
+    }
     try {
       return await _callback.listen((code) async {
             await client.auth.exchangeCodeForSession(code);
@@ -86,6 +92,9 @@ class SupabaseStore extends BankStore {
       );
       if (response.session != null) _callback.close();
       return response.session != null;
+    } on AuthException catch (error) {
+      _callback.close();
+      throw BankError(errorMessage(error, registering: true));
     } catch (_) {
       _callback.close();
       rethrow;
@@ -107,7 +116,7 @@ class SupabaseStore extends BankStore {
   }
 
   @override
-  Future<bool> startGoogle() async {
+  Future<bool> googleAvailable() async {
     const url = String.fromEnvironment('SUPABASE_URL');
     final settings = await http
         .get(
@@ -120,7 +129,12 @@ class SupabaseStore extends BankStore {
     if (settings.statusCode != 200) {
       throw const BankError('Status Google belum bisa diperiksa. Coba lagi.');
     }
-    if (jsonDecode(settings.body)['external']?['google'] != true) {
+    return jsonDecode(settings.body)['external']?['google'] == true;
+  }
+
+  @override
+  Future<bool> startGoogle() async {
+    if (!await googleAvailable()) {
       throw const BankError(
         'Login Google belum diaktifkan di Supabase RW 11. Untuk saat ini, daftar atau masuk dengan email.',
       );
@@ -320,26 +334,44 @@ class BankError implements Exception {
   String toString() => message;
 }
 
-String errorMessage(Object error) {
+String errorMessage(Object error, {bool registering = false}) {
+  if (error is TimeoutException ||
+      error is AuthRetryableFetchException ||
+      error is http.ClientException) {
+    return 'Koneksi ke server terputus. Periksa jaringan dan coba lagi.';
+  }
   if (error is BankError) return error.message;
   if (error is AuthException) {
     return switch (error.code) {
       'invalid_credentials' => 'Email atau kata sandi salah.',
       'weak_password' => 'Gunakan kata sandi yang lebih kuat.',
       'email_address_invalid' => 'Periksa kembali alamat email Anda.',
-      'signup_disabled' => 'Pendaftaran belum dibuka pengurus.',
+      'signup_disabled' || 'email_provider_disabled' =>
+        'Pendaftaran email belum dibuka. Hubungi pengurus RW 11.',
+      'validation_failed' =>
+        'Periksa isian email dan kata sandi lalu coba lagi.',
+      'request_timeout' => 'Waktu tunggu habis. Periksa koneksi dan coba lagi.',
+      'captcha_failed' => 'Verifikasi keamanan gagal. Hubungi pengurus untuk memeriksa pengaturan pendaftaran.',
+      'provider_disabled' || 'oauth_provider_not_supported' =>
+        'Login Google belum diaktifkan. Gunakan email dan kata sandi.',
       'over_email_send_rate_limit' || 'over_request_rate_limit' =>
         'Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.',
-      'user_already_exists' => 'Coba masuk dengan email yang sama.',
+      'user_already_exists' || 'email_exists' =>
+        'Coba masuk dengan email yang sama. Tidak perlu daftar ulang.',
       'email_not_confirmed' => 'Email belum terkonfirmasi. Buka tautan terbaru atau kirim ulang email konfirmasi.',
       'otp_expired' ||
       'flow_state_expired' ||
       'flow_state_not_found' ||
       'bad_code_verifier' => 'Tautan sudah dipakai atau kedaluwarsa. Coba masuk dengan kata sandi. Jika belum terkonfirmasi, kirim ulang email.',
-      'email_address_not_authorized' => 'Pengiriman email belum tersedia untuk alamat ini. Hubungi pengurus untuk mengatur layanan email.',
+      'email_address_not_authorized' => 'Pengiriman email masih terbatas untuk tim proyek. Pengurus perlu mengaktifkan layanan email untuk warga.',
       'unexpected_failure' when error.message.toLowerCase().contains('email') =>
         'Server gagal mengirim email. Coba lagi nanti atau hubungi pengurus.',
-      _ => 'Sesi masuk tidak tersedia. Coba lagi atau hubungi pengurus.',
+      _ when error.statusCode == '429' =>
+        'Terlalu banyak permintaan. Tunggu sebelum mencoba lagi.',
+      _ when error.statusCode == '500' || error.statusCode == '503' =>
+        'Server akun sedang bermasalah. Coba lagi nanti atau hubungi pengurus.',
+      _ when registering => 'Pendaftaran belum berhasil. Periksa email dan kata sandi. Jika sudah punya akun, pilih Masuk.',
+      _ => 'Masuk belum berhasil. Periksa email dan kata sandi atau hubungi pengurus.',
     };
   }
   if (error is PostgrestException) {
