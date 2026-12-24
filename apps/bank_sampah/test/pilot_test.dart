@@ -24,6 +24,28 @@ class _AkunUji extends DemoStore {
   }
 }
 
+class _GoogleUji extends _AkunUji {
+  final callbacks = StreamController<void>.broadcast();
+  bool launched = false;
+  bool allowed = false;
+
+  @override
+  bool get googleEnabled => true;
+
+  @override
+  Stream<void> get signedIn => callbacks.stream;
+
+  @override
+  Future<bool> startGoogle() async => launched = true;
+
+  @override
+  Future<Data?> restore() async {
+    if (!launched) return null;
+    if (!allowed) throw const BankError('Akun belum terdaftar di RW.');
+    return super.signIn('warga@example.test', 'uji-lokal');
+  }
+}
+
 class _BukuWarga extends DemoStore {
   @override
   Future<dynamic> rpc(String name, [Data args = const {}]) async {
@@ -50,6 +72,33 @@ class _BukuWarga extends DemoStore {
 void main() {
   setUpAll(initializeRustCore);
 
+  testWidgets('Google tetap memerlukan peran RW yang sah', (tester) async {
+    final store = _GoogleUji();
+    addTearDown(store.callbacks.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storeProvider.overrideWithValue(store)],
+        child: const BankApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final button = find.text('Masuk dengan Google');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(store.launched, isTrue);
+    expect(find.text('Halo, Ani!'), findsNothing);
+    store.callbacks.add(null);
+    await tester.pumpAndSettle();
+    expect(find.text('Akun belum terdaftar di RW.'), findsOneWidget);
+    expect(find.text('Halo, Ani!'), findsNothing);
+    store.allowed = true;
+    store.callbacks.add(null);
+    await tester.pumpAndSettle();
+    expect(find.text('Halo, Ani!'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('form akun, gagal masuk, masuk warga, dan keluar pada 360 px', (
     tester,
   ) async {
@@ -74,6 +123,7 @@ void main() {
     }
 
     expect(find.text('Pilih peran'), findsNothing);
+    expect(find.text('Masuk dengan Google'), findsNothing);
     expect(tester.widget<TextField>(fields.last).obscureText, isTrue);
     await tekan('Masuk');
     expect(find.text('Masukkan alamat email.'), findsOneWidget);

@@ -67,6 +67,17 @@ Jika tombol tidak muncul, periksa konfigurasi hasil build dan lingkungan layanan
 
 Rujukan pengelola tersedia di [Supabase Google Auth](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) dan [alur PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow).
 
+### Masuk melalui Android dan Flutter Web
+
+Flutter memakai alur OAuth Supabase di browser serta PKCE. Saat halaman kembali ke aplikasi, server memeriksa peran dengan `konteks_akun`. Pemberian akses di layanan RW dan profil Flutter harus diperiksa masing-masing. Pilihan peran hanya ada dalam paket lokal.
+
+1. Sesudah Google aktif di Supabase, isi salinan konfigurasi Flutter untuk lingkungan yang sesuai. Setel `GOOGLE_LOGIN` ke `true`. URL dan publishable key harus cocok dengan proyek pada layanan RW.
+2. Di daftar redirect Supabase, izinkan alamat sesuai lingkungan. Untuk Android staging gunakan `id.merjosari.rw11.staging://login-callback/`. Untuk produksi gunakan `id.merjosari.rw11.production://login-callback/`. Untuk Flutter Web daftarkan alamat lengkap halaman aplikasi, misalnya `https://HOST/bank-sampah/aplikasi/`. Jangan gunakan wildcard untuk domain publik.
+3. Buat build sesuai [panduan rilis](RILIS.md). Pengaktifan di dashboard tidak mengubah APK lokal yang telah beredar. Di Android, buka aplikasi dari kondisi tertutup, lanjutkan ke Google di browser dan periksa bahwa halaman kembali ke aplikasi yang benar.
+4. Uji login saat aplikasi masih terbuka dan sesudah ditutup. Akun tanpa penugasan harus tetap berada di halaman masuk. Sesudah keluar, pastikan riwayat pengguna sebelumnya tidak muncul. Pengujian Flutter lokal menggunakan respons tiruan dan tidak menggantikan pemeriksaan di ponsel dengan akun resmi.
+
+Panduan teknis menggunakan [referensi Flutter Supabase](https://supabase.com/docs/reference/dart/auth-signinwithoauth).
+
 ## Portal statis di Vercel
 
 Untuk menampilkan portal tanpa buku transaksi RW, gunakan folder baru berisi `vercel.json` dari `apps/portal` dan subfolder `bank-sampah/` dari hasil build portal statis. Pastikan isi folder hanya berkas publik. Jangan sertakan folder kerja, arsip warga, folder layanan lokal, file SQL, konfigurasi rahasia atau kunci penandatanganan. URL akar akan menuju `/bank-sampah/`. Aplikasi Flutter Web ada di `/bank-sampah/aplikasi/`. Paket statis lokal tidak menyediakan login Google atau penyimpanan bersama.

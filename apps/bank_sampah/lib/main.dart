@@ -95,6 +95,7 @@ class _AccessGateState extends ConsumerState<AccessGate> {
   final email = TextEditingController(), password = TextEditingController();
   final form = GlobalKey<FormState>();
   late final StreamSubscription<void> subscription;
+  StreamSubscription<void>? googleSubscription;
   Data? profile;
   String? error;
   bool busy = true, hidePassword = true, consumedLink = false;
@@ -112,8 +113,24 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         error = null;
       });
       ref.invalidate(readProvider);
-    });
-    authenticate(() => store.restore());
+    }, onError: (_) {});
+    if (store.googleEnabled) {
+      googleSubscription = store.signedIn.listen(
+        (_) {
+          if (mounted && !busy && profile == null) {
+            authenticate(store.restore);
+          }
+        },
+        onError: (_) {
+          if (mounted && profile == null) {
+            setState(
+              () => error = 'Masuk dengan Google belum berhasil. Coba lagi.',
+            );
+          }
+        },
+      );
+    }
+    authenticate(store.restore);
   }
 
   Future<void> authenticate(Future<Data?> Function() login) async {
@@ -149,6 +166,18 @@ class _AccessGateState extends ConsumerState<AccessGate> {
     }
   }
 
+  Future<void> startGoogle() async {
+    try {
+      password.clear();
+      setState(() => error = null);
+      if (!await store.startGoogle()) {
+        throw const BankError('Halaman masuk Google tidak bisa dibuka.');
+      }
+    } catch (e) {
+      if (mounted) setState(() => error = errorMessage(e));
+    }
+  }
+
   Future<void> signOut() async {
     final previous = profile;
     setState(() {
@@ -174,6 +203,7 @@ class _AccessGateState extends ConsumerState<AccessGate> {
   @override
   void dispose() {
     subscription.cancel();
+    googleSubscription?.cancel();
     email.dispose();
     password.dispose();
     super.dispose();
@@ -303,6 +333,13 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                         },
                   child: Text(busy ? 'Memeriksa sesi…' : 'Masuk'),
                 ),
+                if (store.googleEnabled) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    onPressed: busy ? null : startGoogle,
+                    child: const Text('Masuk dengan Google'),
+                  ),
+                ],
                 const SizedBox(height: 11),
                 const Text(
                   'Untuk aktivasi atau pemulihan akun, hubungi pengurus RW XI.',

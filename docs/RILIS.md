@@ -3,7 +3,7 @@
 
 ## Supabase
 
-Gunakan proyek staging dan produksi terpisah. Biarkan skema `bank` di luar daftar **Exposed schemas**. API publik berada di `public` dan hak baca tiap peran diatur dalam migrasi. Terapkan kedua migrasi sesuai urutan nama. Di Supabase CLI lokal, `supabase start` dan `supabase db reset` membangun database sintetis. Jalankan `db reset` hanya pada Supabase lokal untuk pengembangan.
+Gunakan proyek staging dan produksi terpisah. Biarkan skema `bank` di luar daftar **Exposed schemas**. API publik berada di `public` dan hak baca tiap peran diatur dalam migrasi. Periksa riwayat migrasi, lalu terapkan file yang belum ada dari folder `supabase/migrations` sesuai urutan nama. Di Supabase CLI lokal, `supabase start` dan `supabase db reset` membangun database sintetis. Jalankan `db reset` hanya pada Supabase lokal untuk pengembangan.
 
 Untuk staging terkelola, jalankan `supabase db push` terhadap proyek staging yang sudah dipilih atau terapkan migrasi melalui proses rilis tim. Jalankan [seed sintetis](../supabase/seed.sql) di staging. Dari **Authentication → Users**, buat empat akun sintetis dengan kata sandi unik dan status email terkonfirmasi, lalu jalankan [pengaitan akun](../supabase/link-staging-accounts.sql). Ganti tanggal sesi melalui SQL editor jika sesi contoh sudah lewat. Di produksi, gunakan katalog, sesi, profil, dan stok awal yang disahkan pengurus. Matikan pendaftaran mandiri jika seluruh akun dibuat pengurus. Kunci klien menggunakan Supabase publishable key. [Dokumentasi Data API](https://supabase.com/docs/guides/api/securing-your-api)
 

@@ -1,6 +1,7 @@
 {
   "SUPABASE_URL": "https://PROJECT_REF.supabase.co",
   "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_EXAMPLE",
+  "GOOGLE_LOGIN": false,
   "APP_ENV": "production",
   "PUBLIC_PORTAL_URL": "https://rw11merjosari.org/bank-sampah/"
 }

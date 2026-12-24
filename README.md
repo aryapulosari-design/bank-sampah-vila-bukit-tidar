@@ -16,7 +16,7 @@
 
 Setelah web berjalan, buka [portal](http://127.0.0.1:8211/bank-sampah/) atau [layanan RW](http://127.0.0.1:8211/bank-sampah/layanan/) di laptop yang sama. Tersedia akses lokal untuk [Siti](http://127.0.0.1:8211/bank-sampah/layanan/?akun=siti), [Rina](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rina), [RT 01](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt01), [RT 02](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt02), [Pengurus RW](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw) dan [Bendahara](http://127.0.0.1:8211/bank-sampah/layanan/?akun=bendahara). Pengurus RW dapat menelusuri [Log Perubahan S-001](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw&menu=log&bukti=S-001).
 
-**Login Google.** Jalur Google sudah tersedia untuk web layanan RW yang terhubung ke Supabase. Fitur ini nonaktif di paket lokal dan belum tersedia di APK. [Pengaturan akun dan hosting](docs/HOSTING.md#login-google-untuk-layanan-rw).
+**Login Google.** Kode layanan RW, Flutter Web, dan Android mendukung Google melalui Supabase. Fitur ini memerlukan konfigurasi server dan pengaitan peran. APK lokal 1.0.1 yang diunduh dari paket tetap menggunakan pilihan peran. [Pengaturan akun dan hosting](docs/HOSTING.md#login-google-untuk-layanan-rw).
 
 **Status paket lokal.** Akses tanpa kata sandi menggunakan data contoh. APK dan Flutter Web memiliki penyimpanan yang terpisah dari layanan RW. Paket belum terhubung ke akun warga. Hindari memasukkan data pribadi atau pembayaran nyata.
 

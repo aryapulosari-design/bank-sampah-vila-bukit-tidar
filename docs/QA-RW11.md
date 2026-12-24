@@ -11,6 +11,10 @@
 - Pada web RW, tes dengan respons Supabase tiruan memeriksa sandi salah, keluar, kedaluwarsa, dan Google dengan PKCE. Kode yang dipakai ulang gagal, pembatalan kembali ke formulir, dan pemilihan peran lewat URL tidak memberi akses pengurus.
 - **Google belum aktif di layanan publik atau APK.** Paket lokal menggunakan pilihan peran. Pengujian Google asli menunggu proyek Supabase, konfigurasi OAuth, serta akun yang dihubungkan ke peran RW. [Langkah pengelola](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/blob/main/docs/HOSTING.md#login-google-untuk-layanan-rw).
 
+### Pengujian tambahan login Flutter
+
+Tujuh tes Flutter lulus pada kode terbaru. Skenario baru menguji tombol Google dengan respons tiruan, penolakan akun tanpa penugasan dan akses sesudah peran warga diberikan. Uji ini belum mencakup layanan Google asli atau perpindahan dari browser ke HP. APK unduhan 1.0.1 masih versi lokal. Lihat [pengaturan Android dan Flutter Web](HOSTING.md#masuk-melalui-android-dan-flutter-web).
+
 ## Alur transaksi yang diperiksa
 
 Gunakan satu laptop. Setelah mengekstrak ZIP web dan memasang Node.js beserta npm, buka **Mulai-Web.cmd** di Windows. Tunggu alamat tampil. Buka [layanan lokal](http://127.0.0.1:8211/bank-sampah/layanan/). Untuk memulai dengan data contoh awal, hentikan server dan ekstrak ZIP asli ke folder baru.

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -12,6 +13,9 @@ const pageSize = 50;
 
 abstract class BankStore {
   bool get demo => false;
+  bool get googleEnabled => false;
+  Stream<void> get signedIn => const Stream.empty();
+  Future<bool> startGoogle() async => false;
   Stream<void> get signedOut => const Stream.empty();
   Future<Data?> restore();
   Future<Data> signIn(String email, String password);
@@ -37,6 +41,22 @@ final previewProvider = FutureProvider.autoDispose.family<Data, String>(
 class SupabaseStore extends BankStore {
   SupabaseStore(this.client);
   final SupabaseClient client;
+
+  @override
+  bool get googleEnabled => const bool.fromEnvironment('GOOGLE_LOGIN');
+
+  @override
+  Stream<void> get signedIn => client.auth.onAuthStateChange
+      .where((event) => event.event == AuthChangeEvent.signedIn)
+      .map((_) {});
+
+  @override
+  Future<bool> startGoogle() => client.auth.signInWithOAuth(
+    OAuthProvider.google,
+    redirectTo: kIsWeb
+        ? Uri.base.resolve(Uri.base.path).toString()
+        : 'id.merjosari.rw11.$appEnvironment://login-callback/',
+  );
 
   @override
   Stream<void> get signedOut => client.auth.onAuthStateChange
