@@ -20,6 +20,20 @@
 | Portal dan Rust | Lulus lokal | 8 tes portal dan 3 tes Rust. |
 | Supabase bersama | Belum siap | Email aktif, konfirmasi wajib, Google nonaktif. Keempat tampilan publik dan fungsi konteks_akun mengembalikan HTTP 404. Login email berhasil pada satu akun yang dikonfirmasi pengguna. Pendaftaran warga baru belum terbukti hingga masuk ke layanan RW di HP. |
 
+## Pemeriksaan APK terpasang
+
+Emulator Android RW11QA menjalankan versi 1.0.5 (kode 6). Layar masuk dan pendaftaran terbuka. Formulir kosong menampilkan permintaan alamat email. Pemeriksaan Google sempat gagal terhubung, lalu **Cek lagi** menampilkan status nonaktif sesuai Supabase. Tidak ada akun yang dibuat atau email yang dikirim selama pengujian ini.
+
+Pada layar pemilihan peran, pemeriksa membuka **11 jenis sampah RW 11** dan menggulir sampai Mainan. Sebelas nama yang dibaca dari layar Android cocok dengan arsip. Hasil tersebut membuktikan tampilan daftar bawaan. Pengambilan katalog bersama dari server masih menunggu pemasangan layanan data.
+
+<img src="Katalog-Android-1.0.5.png" alt="Sebelas jenis sampah dari Duplek hingga Mainan di Android" width="360">
+
+Paket berukuran 63.108.204 byte. Pemeriksaan Android SDK mengonfirmasi tanda tangan APK v2 dan sertifikat yang sama dengan 1.0.4. Tiga berkas kode aplikasi cocok dengan hasil kompilasi akhir untuk arm64-v8a, armeabi-v7a, dan x86_64.
+
+SHA-256 APK 1.0.5
+
+    16A12861EB8B9C0F7B8552A540BCC1F49292E030D4EC339B76F3312C0A6E7B31
+
 ## Syarat sebelum membuka layanan
 
 - Pasang dan periksa skema data di proyek RW yang dituju. [Impor nama](../supabase/imports/20261027_material_rw11.sql) bersifat terpisah dan belum dijalankan di server. Nama baru masuk dalam keadaan nonaktif. Konfirmasikan nama, satuan dan tarif sebelum mengaktifkannya. Impor ini tidak memindahkan harga, uang, transaksi, atau hak akses.
