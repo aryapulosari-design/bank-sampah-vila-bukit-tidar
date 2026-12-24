@@ -5,7 +5,7 @@
 
 ## Panduan penggunaan RW XI Merjosari
 
-**Android 1.0.5 · Uji internal** · [Rekap 11 jenis dan kesiapan layanan](output/pdf/Rekap-dan-Kesiapan-RW11.pdf) · [Hasil QA terbaru](docs/QA-Android-1.0.5.md). Di layar **Akun Anda**, gulir ke bawah **Keluar** dan buka **11 jenis sampah RW 11**. Katalog bersama dan login Google belum aktif.
+**Android 1.0.7 · Uji internal** · [Pembaruan otomatis dan panduan instalasi](docs/PEMBARUAN-ANDROID.md) · [Rekap 11 jenis dan kesiapan layanan](output/pdf/Rekap-dan-Kesiapan-RW11.pdf) · [Hasil QA katalog 1.0.5](docs/QA-Android-1.0.5.md). Di layar **Akun Anda**, gulir ke bawah **Keluar** dan buka **11 jenis sampah RW 11**. Katalog bersama dan login Google belum aktif.
 
 **[Panduan bergambar 26 halaman](output/pdf/Panduan-Bank-Sampah-RW11.pdf)** · [Unduh paket lengkap](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/archive/refs/heads/paket-rw11.zip) · [Hasil QA](docs/QA-RW11.md) · [Log pengujian](docs/LOG-QA-RW11.txt)
 
@@ -13,7 +13,7 @@
 | --- | --- |
 | Logo RW 11 Merjosari VBT | [Unduh logo PNG dan SVG](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-rw11/Logo-Bank-Sampah-RW11.zip). Tersedia versi mendatar, ikon, foto profil, dan panduan warna. |
 | Pencatatan setoran, tabungan dan kas | [Unduh web RW XI](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-rw11/Web-RW11.zip). Ekstrak ZIP, pasang Node.js beserta npm, lalu buka **Mulai-Web.cmd** pada Windows. |
-| Aplikasi Android | [Unduh APK 1.0.5](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.5.apk). Pilih **Perbarui**. Jika email belum terkonfirmasi, isi alamat email di halaman **Masuk** dan pilih **Kirim ulang email konfirmasi**. [Panduan login dan status layanan](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/tree/android-rw11). |
+| Aplikasi Android | [Unduh APK 1.0.7](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.7.apk). Pasang sekali di atas versi lama. Setelah itu, aplikasi memeriksa pembaruan saat dibuka. Tekan **Panduan peran** untuk melihat tugas warga, petugas timbang, dan bendahara. Jika email belum terkonfirmasi, isi alamat email di halaman **Masuk** dan pilih **Kirim ulang email konfirmasi**. [Panduan login dan status layanan](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/tree/android-rw11). |
 | Pembagian tugas | Halaman 5 memuat hak akses, halaman 6 memuat alur setoran dan halaman 26 memuat lembar pemeriksaan akhir kegiatan. [Daftar berkas dan SHA-256](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/tree/paket-rw11). |
 
 Setelah web berjalan, buka [portal](http://127.0.0.1:8211/bank-sampah/) atau [layanan RW](http://127.0.0.1:8211/bank-sampah/layanan/) di laptop yang sama. Tersedia akses lokal untuk [Siti](http://127.0.0.1:8211/bank-sampah/layanan/?akun=siti), [Rina](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rina), [RT 01](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt01), [RT 02](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt02), [Pengurus RW](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw) dan [Bendahara](http://127.0.0.1:8211/bank-sampah/layanan/?akun=bendahara). Pengurus RW dapat menelusuri [Log Perubahan S-001](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw&menu=log&bukti=S-001).

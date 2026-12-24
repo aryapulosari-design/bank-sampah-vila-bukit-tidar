@@ -6,6 +6,8 @@ import '../../app/data.dart';
 import '../../app/theme.dart';
 import '../../shared/ui.dart';
 import '../../shared/jenis_rekap.dart';
+import '../../shared/panduan_peran.dart';
+import '../../app/updates.dart';
 import '../setoran/setoran.dart';
 
 final _tabungan = FutureProvider.autoDispose.family<Data, String>(
@@ -381,6 +383,8 @@ class ProfilePage extends StatelessWidget {
             else
               const Text('Petugas timbang'),
             const SizedBox(height: 15),
+            const PanduanPeran(),
+            const UpdateButton(),
             OutlinedButton.icon(
               onPressed: signOut,
               icon: const Icon(LucideIcons.logOut, size: 16),

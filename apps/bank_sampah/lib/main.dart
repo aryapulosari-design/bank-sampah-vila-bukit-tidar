@@ -13,6 +13,8 @@ import 'app/demo.dart';
 import 'app/rust_core.dart';
 import 'app/shell.dart';
 import 'app/theme.dart';
+import 'app/updates.dart';
+import 'shared/panduan_peran.dart';
 import 'features/setoran/setoran.dart';
 import 'shared/forms.dart';
 import 'shared/jenis_rekap.dart';
@@ -82,7 +84,7 @@ class BankApp extends StatelessWidget {
     locale: const Locale('id', 'ID'),
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     supportedLocales: const [Locale('id', 'ID')],
-    home: const AccessGate(),
+    home: const UpdateGate(child: AccessGate()),
   );
 }
 
@@ -389,6 +391,8 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                   ),
                   const SizedBox(height: 12),
                   const JenisRekap(),
+                  const PanduanPeran(),
+                  const UpdateButton(),
                   const Divider(),
                   TextButton(
                     onPressed: busy ? null : openPractice,
@@ -637,6 +641,8 @@ class _AccessGateState extends ConsumerState<AccessGate> {
               ],
             ),
           ),
+        if (!registering) const PanduanPeran(),
+        if (!simulation) const UpdateButton(),
         const SizedBox(height: 6),
         TextButton.icon(
           onPressed: () => openWeb(

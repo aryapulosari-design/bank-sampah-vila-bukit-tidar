@@ -10,6 +10,8 @@ import '../features/stok/overview.dart';
 import '../shared/ui.dart';
 import 'data.dart';
 import 'theme.dart';
+import 'updates.dart';
+import '../shared/panduan_peran.dart';
 
 typedef Destination = ({String label, IconData icon, Widget page});
 
@@ -197,6 +199,8 @@ class _BankShellState extends State<BankShell> {
                         },
                       ),
                     ),
+                  const PanduanPeran(),
+                  const UpdateButton(),
                 ],
               ),
             ),
