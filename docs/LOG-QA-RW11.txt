@@ -105,3 +105,15 @@ Warga > Riwayat saya > Akun > Keluar.
 Petugas timbang > Catat setoran > Buku sesi > Akun > Keluar.
 Bendahara > Ringkasan operasional > Stok material > Keluar > Pilih peran.
 Tangkapan layar aplikasi ada pada halaman 20 sampai 22 panduan.
+
+--- PEMBARUAN 23–24 DESEMBER 2026 ---
+APK 1.0.1 (2), paket lokal, arm64-v8a / armeabi-v7a / x86_64.
+Android 17, pemasangan pembaruan 1.0.0 ke 1.0.1 berhasil, tanda tangan v2 cocok dan zipalign 16 KB lulus.
+Layar pemilihan peran terbuka. Uji ulang semua peran pada APK 1.0.1 terhenti setelah emulator berhenti.
+Flutter: 6 tes lulus.
+Edge: alur lokal enam akun, 320/360/768/1440 piksel, cetak, Excel, log dan pemulihan koneksi lulus.
+Login web dengan respons tiruan: sandi salah, keluar dan sesi kedaluwarsa lulus.
+Google dengan respons tiruan: PKCE, hak akses, pembatalan dan penolakan kode ulang lulus.
+ZIP: portal 1440/360, layanan, 6 akun dan S-001 lulus.
+ZIP: Flutter Web 1320/390, Catat setoran, Buku sesi, 0 kegagalan jaringan lokal dan 0 galat halaman.
+Google asli, akun warga, HP fisik dan server bersama belum diuji.

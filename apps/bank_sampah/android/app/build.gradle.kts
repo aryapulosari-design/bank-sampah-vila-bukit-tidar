@@ -50,7 +50,7 @@ android {
             dimension = "lingkungan"
             applicationIdSuffix = ".demo"
             signingConfig = signingConfigs.getByName("debug")
-            resValue("string", "bank_app_label", "Bank Sampah Klasik Demo")
+            resValue("string", "bank_app_label", "Bank Sampah Klasik Lokal")
         }
         create("staging") {
             dimension = "lingkungan"

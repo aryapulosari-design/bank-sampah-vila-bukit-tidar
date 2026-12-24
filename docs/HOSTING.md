@@ -52,3 +52,21 @@ Panduan ini memakai contoh cPanel. Jika akses hanya melalui editor WordPress, se
 Jika halaman kosong, periksa akses ke `/bank-sampah/portal_bg.wasm` dan `/bank-sampah/aplikasi/bank_sampah_core.wasm`. Keduanya harus mengembalikan HTTP 200 dengan isi WebAssembly. Jika tampilan lama masih muncul, bersihkan cache untuk jalur tersebut.
 
 Jika rilis gagal, nonaktifkan menu sementara dan kembalikan folder cadangan. Pemulihan berkas web tidak mengembalikan transaksi database. Jika data terpengaruh, hentikan input dan ikuti [prosedur rilis](RILIS.md).
+
+## Login Google untuk layanan RW
+
+Login Google tersedia pada halaman layanan RW di web setelah Supabase dihubungkan. APK lokal 1.0.1 dan Flutter Web lokal memakai pilihan peran. Pengelola tidak perlu membagikan kata sandi bersama. Satu akun Google tidak otomatis mendapat peran atau akses tabungan.
+
+1. Gunakan proyek Supabase khusus Bank Sampah. Ikuti [panduan pengaturan server](RILIS.md#supabase) dan hubungkan pengguna yang diizinkan dengan peran RW. Periksa izin akses sebelum memasukkan data warga.
+2. Di [Google Auth Platform](https://console.cloud.google.com/auth/clients), buat klien jenis **Web application**. Daftarkan origin HTTPS layanan. Salin alamat callback dari [provider Google di Supabase](https://supabase.com/dashboard/project/_/auth/providers?provider=Google) ke daftar redirect Google. Biasanya alamat ini berbentuk `https://PROJECT_REF.supabase.co/auth/v1/callback`.
+3. Simpan Client ID dan Client Secret di pengaturan provider Google Supabase. Jangan memasukkan Client Secret, kata sandi basis data atau kunci server ke GitHub, APK atau konfigurasi web. Di **URL Configuration**, izinkan alamat lengkap halaman layanan, misalnya `https://HOST/bank-sampah/layanan/`, termasuk garis miring terakhir.
+4. Pada salinan konfigurasi portal untuk staging, setel `"googleLogin": true` setelah provider siap. Isi URL dan kunci publik proyek yang sama. Dari akar repositori, jalankan `.\apps\portal\build.ps1 -WithApp -WithLayanan -Config apps/portal/config.staging.json`. Jangan mengunggah berkas konfigurasi sumber atau folder server lokal.
+5. Buka halaman layanan dan pilih **Masuk dengan Google**. Selesaikan di tab yang sama. Setelah Google mengembalikan pengguna, layanan meminta hak akses dari server lewat `baca_rw`. Uji akun warga, pengurus, dan satu akun tanpa penugasan. Akun terakhir tidak boleh melihat pembukuan. Periksa juga pembatalan, keluar, dan login ulang sebelum mengaktifkan untuk warga.
+
+Jika tombol tidak muncul, periksa konfigurasi hasil build dan lingkungan layanan. Bila akses ditolak setelah memilih akun Google, minta pengelola memeriksa penugasan akun. Jangan menyerahkan kata sandi, kode masuk, atau tautan pengembalian ke grup.
+
+Rujukan pengelola tersedia di [Supabase Google Auth](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) dan [alur PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow).
+
+## Portal statis di Vercel
+
+Untuk menampilkan portal tanpa buku transaksi RW, gunakan folder baru berisi `vercel.json` dari `apps/portal` dan subfolder `bank-sampah/` dari hasil build portal statis. Pastikan isi folder hanya berkas publik. Jangan sertakan folder kerja, arsip warga, folder layanan lokal, file SQL, konfigurasi rahasia atau kunci penandatanganan. URL akar akan menuju `/bank-sampah/`. Aplikasi Flutter Web ada di `/bank-sampah/aplikasi/`. Paket statis lokal tidak menyediakan login Google atau penyimpanan bersama.

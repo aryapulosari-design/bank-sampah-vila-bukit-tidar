@@ -223,15 +223,31 @@ try {
   console.log('Enam akun latihan, status tertunda, pelunasan sebagian, kas, saldo akhir dan log per bukti lulus.');
   // Seluruh panggilan Auth di bawah dijawab di proses tes, tanpa akun eksternal.
   const api = 'https://qa.invalid';
+  let googleLogin = false;
   await p.route('**/config.json', r => r.fulfill({json: {
-    mode:'staging', supabaseUrl:api, publishableKey:'sb_publishable_dummy'
+    mode:'staging', googleLogin, supabaseUrl:api, publishableKey:'sb_publishable_dummy'
   }}));
   const data = await (await p.request.post(url + 'rpc', {data:{who:'siti',name:'baca_rw'}})).json();
-  let expired = false, logout = false;
+  let expired = false, logout = false, challenge;
+  const { createHash } = await import('node:crypto');
   await p.route(api + '/**', async r => {
     const req = r.request();
     const path = new URL(req.url()).pathname;
     const reply = (status, json) => r.fulfill({status, json, headers:{'access-control-allow-origin':'*'}});
+    if (path === '/auth/v1/authorize') {
+      const params = new URL(req.url()).searchParams;
+      assert.equal(params.get('provider'), 'google');
+      assert.equal(params.get('redirect_to'), url + 'layanan/');
+      assert.equal(params.get('code_challenge_method'), 's256');
+      challenge = params.get('code_challenge');
+      return r.fulfill({status:302,headers:{location:url + 'layanan/?code=kode-uji'}});
+    }
+    if (path === '/auth/v1/token' && new URL(req.url()).searchParams.get('grant_type') === 'pkce') {
+      const body = req.postDataJSON();
+      assert.equal(body.auth_code, 'kode-uji');
+      assert.equal(createHash('sha256').update(body.code_verifier).digest('base64url'), challenge);
+      return reply(200, {access_token:'sesi-uji'});
+    }
     if (path === '/auth/v1/token')
       return req.postDataJSON().password === 'uji-lokal'
         ? reply(200, {access_token:'sesi-uji'}) : reply(400, {error_code:'invalid_credentials'});
@@ -247,6 +263,7 @@ try {
   await p.goto(url + 'layanan/?akun=rw&menu=log');
   await visible('Masuk ke layanan');
   assert.equal(await p.locator('#who').count(), 0);
+  assert.equal(await p.locator('[data-act=google]').count(), 0);
   await shot('masuk');
   const masuk = async (password) => {
     await p.locator('[name=email]').fill('warga@example.test');
@@ -270,6 +287,21 @@ try {
   assert.equal(await p.getByText('Rp22.500').count(), 0);
   assert.deepEqual(errors, []);
   console.log('Login web dengan Auth tiruan, sandi salah, keluar, dan sesi kedaluwarsa lulus.');
+  expired = false;
+  googleLogin = true;
+  await p.goto(url + 'layanan/?akun=rw');
+  await click('Masuk dengan Google');
+  await visible('Rp22.500');
+  assert.equal(p.url(), url + 'layanan/');
+  assert.equal(await p.locator('#who').count(), 0);
+  await click('Keluar');
+  await p.goto(url + 'layanan/?code=kode-uji');
+  await visible('Tautan sudah tidak berlaku. Mulai lagi di tab ini.');
+  await p.goto(url + 'layanan/?error=access_denied');
+  await visible('Proses masuk dengan Google dibatalkan atau ditolak.');
+  assert.equal(await p.getByText('Rp22.500').count(), 0);
+  assert.deepEqual(errors, []);
+  console.log('Google dengan respons tiruan: PKCE, hak akses, pembatalan dan penolakan kode ulang lulus.');
   console.log('Aduan, pencarian, desimal, putus koneksi, kirim ulang, pengesahan dan saldo lulus.');
 } finally {
   await browser.close();

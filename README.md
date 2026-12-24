@@ -1,4 +1,6 @@
 
+<img src="apps/portal/assets/brand.svg" width="84" alt="Logo Bank Sampah RW 11 Merjosari VBT">
+
 # Bank Sampah Klasik
 
 ## Panduan penggunaan RW XI Merjosari
@@ -7,11 +9,14 @@
 
 | Kebutuhan | Berkas dan langkah pertama |
 | --- | --- |
+| Logo RW 11 Merjosari VBT | [Unduh logo PNG dan SVG](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-rw11/Logo-Bank-Sampah-RW11.zip). Tersedia versi mendatar, ikon, foto profil, dan panduan warna. |
 | Pencatatan setoran, tabungan dan kas | [Unduh web RW XI](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-rw11/Web-RW11.zip). Ekstrak ZIP, pasang Node.js beserta npm, lalu buka **Mulai-Web.cmd** pada Windows. |
 | Aplikasi Android | [Unduh APK](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/paket-rw11/Bank-Sampah-Klasik-Android.apk). Panduan pemasangan dan menu warga, petugas timbang, serta bendahara ada di halaman 20–22. |
 | Pembagian tugas | Halaman 5 memuat hak akses, halaman 6 memuat alur setoran dan halaman 26 memuat lembar pemeriksaan akhir kegiatan. [Daftar berkas dan SHA-256](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/tree/paket-rw11). |
 
 Setelah web berjalan, buka [portal](http://127.0.0.1:8211/bank-sampah/) atau [layanan RW](http://127.0.0.1:8211/bank-sampah/layanan/) di laptop yang sama. Tersedia akses lokal untuk [Siti](http://127.0.0.1:8211/bank-sampah/layanan/?akun=siti), [Rina](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rina), [RT 01](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt01), [RT 02](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rt02), [Pengurus RW](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw) dan [Bendahara](http://127.0.0.1:8211/bank-sampah/layanan/?akun=bendahara). Pengurus RW dapat menelusuri [Log Perubahan S-001](http://127.0.0.1:8211/bank-sampah/layanan/?akun=rw&menu=log&bukti=S-001).
+
+**Login Google.** Jalur Google sudah tersedia untuk web layanan RW yang terhubung ke Supabase. Fitur ini nonaktif di paket lokal dan belum tersedia di APK. [Pengaturan akun dan hosting](docs/HOSTING.md#login-google-untuk-layanan-rw).
 
 **Status paket lokal.** Akses tanpa kata sandi menggunakan data contoh. APK dan Flutter Web memiliki penyimpanan yang terpisah dari layanan RW. Paket belum terhubung ke akun warga. Hindari memasukkan data pribadi atau pembayaran nyata.
 

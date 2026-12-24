@@ -85,7 +85,7 @@ export async function serve({ port = 0, folder } = {}) {
           .toString()
           .replace(
             '<!-- secondary-action -->',
-            '<a class="button outline" href="aplikasi/">Demo Flutter lama</a>',
+            '<a class="button outline" href="aplikasi/">Buka aplikasi web</a>',
           );
       return respond(200, content, mime[extname(file)]);
     } catch (e) {

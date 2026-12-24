@@ -491,10 +491,9 @@ class Orbit extends StatelessWidget {
                 border: Border.all(color: const Color(0xFF397A54)),
               ),
             ),
-          Icon(
-            LucideIcons.recycle,
-            size: size * .23,
-            color: const Color(0xFF5BA974),
+          Opacity(
+            opacity: .35,
+            child: Image.asset('assets/brand-inverse.png', width: size * .23),
           ),
         ],
       ),

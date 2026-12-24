@@ -14,11 +14,11 @@ class Brand extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      IconTile(
-        LucideIcons.recycle,
-        background: inverse ? leaf : forest,
-        color: inverse ? forest : Colors.white,
-        size: 40,
+      Image.asset(
+        inverse ? 'assets/brand-inverse.png' : 'assets/brand.png',
+        width: 44,
+        height: 44,
+        excludeFromSemantics: true,
       ),
       const SizedBox(width: 11),
       Flexible(

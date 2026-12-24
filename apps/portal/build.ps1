@@ -22,6 +22,7 @@ if ($settings.mode -cne 'demo') {
     }
     $publicSettings.supabaseUrl = $backend.GetLeftPart([UriPartial]::Authority)
     $publicSettings.publishableKey = $settings.publishableKey
+    if ($settings.googleLogin -is [bool] -and $settings.googleLogin) { $publicSettings.googleLogin = $true }
 }
 
 $target = Join-Path $PSScriptRoot 'target'

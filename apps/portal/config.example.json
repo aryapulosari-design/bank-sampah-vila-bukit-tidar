@@ -1,5 +1,6 @@
 {
   "mode": "staging",
+  "googleLogin": false,
   "supabaseUrl": "https://PROJECT_REF.supabase.co",
   "publishableKey": "sb_publishable_EXAMPLE"
 }

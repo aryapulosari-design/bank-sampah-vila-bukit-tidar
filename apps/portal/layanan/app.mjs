@@ -1,4 +1,5 @@
 import { sum, unique, group, gram, checkArchive, byType, ledger, report } from './laporan.mjs';
+import { startGoogle, googleCallback } from './google.mjs';
 import { download } from './excel.mjs';
 
 const $ = (s) => document.querySelector(s),
@@ -215,11 +216,26 @@ async function refresh(reset = false) {
   }
   render();
 }
+async function openSession(grant, body) {
+  const session = await request(cfg.supabaseUrl + '/auth/v1/token?grant_type=' + grant, body, {
+    apikey: cfg.publishableKey,
+  });
+  if (!session?.access_token) throw Error('Sesi tidak tersedia. Silakan masuk kembali.');
+  token = session.access_token;
+  try {
+    // The server assigns the role. A Google identity on its own grants no access.
+    await refresh(true);
+  } catch (error) {
+    token = null;
+    db = null;
+    throw error;
+  }
+}
 function login() {
   token = null;
   db = null;
   modal.close();
-  app.innerHTML = `<section class="login">${brand}<form data-form="login"><h1>Masuk ke layanan</h1>${input('Email', 'email', 'email', '', 'required autocomplete="username"')}${input('Kata sandi', 'password', 'password', '', 'required autocomplete="current-password"')}${submit('Masuk')}</form></section>`;
+  app.innerHTML = `<section class="login">${brand}<form data-form="login"><h1>Masuk ke layanan</h1>${input('Email', 'email', 'email', '', 'required autocomplete="username"')}${input('Kata sandi', 'password', 'password', '', 'required autocomplete="current-password"')}${submit('Masuk')}${cfg.googleLogin === true ? btn('Masuk dengan Google', 'google') : ''}</form></section>`;
 }
 async function init() {
   try {
@@ -241,6 +257,19 @@ async function init() {
       cfg.publishableKey?.startsWith('sb_publishable_')
     ) {
       cfg.latihan = false;
+      if (cfg.googleLogin === true) {
+        try {
+          const callback = googleCallback(cfg.supabaseUrl);
+          if (callback) {
+            await openSession('pkce', callback);
+            return;
+          }
+        } catch (err) {
+          login();
+          $('.login .error').textContent = err.message;
+          return;
+        }
+      }
       login();
     } else throw Error('Gunakan server latihan melalui npm start di apps/portal.');
   } catch (e) {
@@ -1318,13 +1347,7 @@ async function save(f) {
   const fd = new FormData(f),
     d = Object.fromEntries(fd),
     action = f.dataset.form;
-  if (action === 'login') {
-    const session = await request(cfg.supabaseUrl + '/auth/v1/token?grant_type=password', d, {
-      apikey: cfg.publishableKey,
-    });
-    token = session.access_token;
-    return refresh(true);
-  }
+  if (action === 'login') return openSession('password', d);
   if (action === 'preview') {
     let doc;
     try {
@@ -1429,6 +1452,9 @@ document.addEventListener('click', async (e) => {
       const expanded = el.getAttribute('aria-expanded') !== 'true';
       el.setAttribute('aria-expanded', String(expanded));
       return;
+    }
+    if (a === 'google' && !cfg.latihan && cfg.googleLogin === true) {
+      return await startGoogle(cfg.supabaseUrl);
     }
     if (a === 'retry') return await init();
     if (a === 'reload') return await refresh();

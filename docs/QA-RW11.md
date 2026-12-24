@@ -4,6 +4,13 @@
 
 [Buka panduan 26 halaman](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/blob/main/output/pdf/Panduan-Bank-Sampah-RW11.pdf) · [Berkas proyek](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/tree/paket-rw11) · [Catatan hasil uji](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/blob/main/docs/LOG-QA-RW11.txt)
 
+## Pembaruan aplikasi dan login, 24 Desember 2026
+
+- APK **Bank Sampah Klasik Lokal 1.0.1** memperbarui 1.0.0 tanpa menghapus versi lama di emulator Android 17. Tanda tangan v2 cocok, susunan 16 KB lulus dan layar pemilihan peran terbuka. Uji ulang tiga peran terhenti saat emulator berhenti. Hasil lengkap per peran di tabel bawah berasal dari versi 1.0.0.
+- Enam tes Flutter lulus. Dari ZIP terbaru, Edge membuka portal pada 360 dan 1440 piksel, enam akun pada layanan RW, log S-001, dan formulir petugas Flutter Web pada 390 piksel.
+- Pada web RW, tes dengan respons Supabase tiruan memeriksa sandi salah, keluar, kedaluwarsa, dan Google dengan PKCE. Kode yang dipakai ulang gagal, pembatalan kembali ke formulir, dan pemilihan peran lewat URL tidak memberi akses pengurus.
+- **Google belum aktif di layanan publik atau APK.** Paket lokal menggunakan pilihan peran. Pengujian Google asli menunggu proyek Supabase, konfigurasi OAuth, serta akun yang dihubungkan ke peran RW. [Langkah pengelola](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/blob/main/docs/HOSTING.md#login-google-untuk-layanan-rw).
+
 ## Alur transaksi yang diperiksa
 
 Gunakan satu laptop. Setelah mengekstrak ZIP web dan memasang Node.js beserta npm, buka **Mulai-Web.cmd** di Windows. Tunggu alamat tampil. Buka [layanan lokal](http://127.0.0.1:8211/bank-sampah/layanan/). Untuk memulai dengan data contoh awal, hentikan server dan ekstrak ZIP asli ke folder baru.
