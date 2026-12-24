@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'auth_callback_stub.dart' if (dart.library.io) 'auth_callback_io.dart';
 import 'rust_core.dart';
 
 typedef Data = Map<String, dynamic>;
@@ -17,6 +19,9 @@ abstract class BankStore {
   Stream<void> get signedIn => const Stream.empty();
   Future<bool> startGoogle() async => false;
   Stream<void> get signedOut => const Stream.empty();
+  String? get accountEmail => null;
+  Future<bool> register(String email, String password) async =>
+      throw const BankError('Pendaftaran tidak tersedia.');
   Future<Data?> restore();
   Future<Data> signIn(String email, String password);
   Future<void> signOut(Data? profile);
@@ -50,13 +55,72 @@ class SupabaseStore extends BankStore {
       .where((event) => event.event == AuthChangeEvent.signedIn)
       .map((_) {});
 
+  final _callback = AuthCallback();
+
   @override
-  Future<bool> startGoogle() => client.auth.signInWithOAuth(
-    OAuthProvider.google,
-    redirectTo: kIsWeb
-        ? Uri.base.resolve(Uri.base.path).toString()
-        : 'id.merjosari.rw11.$appEnvironment://login-callback/',
-  );
+  String? get accountEmail => client.auth.currentSession?.user.email;
+
+  Future<String> _redirect() async {
+    if (kIsWeb) return Uri.base.resolve(Uri.base.path).toString();
+    try {
+      return await _callback.listen((code) async {
+            await client.auth.exchangeCodeForSession(code);
+          }) ??
+          'id.merjosari.rw11.$appEnvironment://login-callback/';
+    } catch (_) {
+      throw const BankError(
+        'Port 3000 sedang digunakan. Tutup aplikasi lain yang memakai port itu lalu coba lagi.',
+      );
+    }
+  }
+
+  @override
+  Future<bool> register(String email, String password) async {
+    try {
+      final response = await client.auth.signUp(
+        email: email.trim(),
+        password: password,
+        emailRedirectTo: await _redirect(),
+      );
+      if (response.session != null) _callback.close();
+      return response.session != null;
+    } catch (_) {
+      _callback.close();
+      rethrow;
+    }
+  }
+
+  @override
+  Future<bool> startGoogle() async {
+    const url = String.fromEnvironment('SUPABASE_URL');
+    final settings = await http
+        .get(
+          Uri.parse('$url/auth/v1/settings'),
+          headers: const {
+            'apikey': String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY'),
+          },
+        )
+        .timeout(const Duration(seconds: 10));
+    if (settings.statusCode != 200) {
+      throw const BankError('Status Google belum bisa diperiksa. Coba lagi.');
+    }
+    if (jsonDecode(settings.body)['external']?['google'] != true) {
+      throw const BankError(
+        'Login Google belum diaktifkan di Supabase RW 11. Untuk saat ini, daftar atau masuk dengan email.',
+      );
+    }
+    try {
+      final launched = await client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: await _redirect(),
+      );
+      if (!launched) _callback.close();
+      return launched;
+    } catch (_) {
+      _callback.close();
+      rethrow;
+    }
+  }
 
   @override
   Stream<void> get signedOut => client.auth.onAuthStateChange
@@ -70,6 +134,7 @@ class SupabaseStore extends BankStore {
 
   @override
   Future<Data> signIn(String email, String password) async {
+    _callback.close();
     await client.auth.signInWithPassword(
       email: email.trim(),
       password: password,
@@ -79,6 +144,7 @@ class SupabaseStore extends BankStore {
 
   @override
   Future<void> signOut(Data? profile) async {
+    _callback.close();
     try {
       if (profile != null) await clearDraft(profile['id'] as String);
     } finally {
@@ -233,6 +299,12 @@ String errorMessage(Object error) {
   if (error is AuthException) {
     return switch (error.code) {
       'invalid_credentials' => 'Email atau kata sandi salah.',
+      'weak_password' => 'Gunakan kata sandi yang lebih kuat.',
+      'email_address_invalid' => 'Periksa kembali alamat email Anda.',
+      'signup_disabled' => 'Pendaftaran belum dibuka pengurus.',
+      'over_email_send_rate_limit' || 'over_request_rate_limit' =>
+        'Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.',
+      'user_already_exists' => 'Coba masuk dengan email yang sama.',
       'email_not_confirmed' => 'Konfirmasi email sebelum masuk.',
       _ => 'Sesi masuk tidak tersedia. Coba lagi atau hubungi pengurus.',
     };
@@ -240,6 +312,9 @@ String errorMessage(Object error) {
   if (error is PostgrestException) {
     if (const ['PT400', 'PT403', 'PT404', 'PT409'].contains(error.code)) {
       return error.message;
+    }
+    if (error.code == 'PGRST202') {
+      return 'Layanan data RW belum tersedia. Hubungi pengurus untuk memeriksa konfigurasi Supabase.';
     }
     if (error.code == 'PGRST301') return 'Sesi telah berakhir. Masuk kembali.';
   }

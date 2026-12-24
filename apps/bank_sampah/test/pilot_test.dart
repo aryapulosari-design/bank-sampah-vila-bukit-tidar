@@ -24,6 +24,32 @@ class _AkunUji extends DemoStore {
   }
 }
 
+class _Pendaftaran extends _AkunUji {
+  String? registered;
+  @override
+  bool get googleEnabled => true;
+
+  @override
+  Future<bool> register(String email, String password) async {
+    registered = email;
+    return false;
+  }
+}
+
+class _TanpaAkses extends _AkunUji {
+  @override
+  String? accountEmail = 'warga@example.test';
+
+  @override
+  Future<Data?> restore() async =>
+      throw const BankError('Peran RW belum aktif.');
+
+  @override
+  Future<void> signOut(Data? profile) async {
+    accountEmail = null;
+  }
+}
+
 class _GoogleUji extends _AkunUji {
   final callbacks = StreamController<void>.broadcast();
   bool launched = false;
@@ -71,6 +97,66 @@ class _BukuWarga extends DemoStore {
 
 void main() {
   setUpAll(initializeRustCore);
+
+  testWidgets('daftar pada HP memeriksa sandi dan menunggu konfirmasi', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 800);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = _Pendaftaran();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storeProvider.overrideWithValue(store)],
+        child: const BankApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tap(String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    await tap('Belum punya akun? Daftar');
+    expect(find.text('Daftar dengan Google'), findsOneWidget);
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.first, 'warga@example.test');
+    await tester.enterText(fields.at(1), 'uji-lokal');
+    await tester.enterText(fields.last, 'berbeda');
+    await tap('Buat akun');
+    expect(find.text('Kata sandi tidak sama.'), findsOneWidget);
+    expect(store.registered, isNull);
+    await tester.enterText(fields.last, 'uji-lokal');
+    await tap('Buat akun');
+    expect(store.registered, 'warga@example.test');
+    expect(find.textContaining('Cek kotak masuk'), findsOneWidget);
+    expect(find.text('Masuk ke akun Anda'), findsOneWidget);
+    expect(tester.widget<TextField>(fields.last).controller!.text, isEmpty);
+    expect(store.profile, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('akun tanpa peran hanya dapat memeriksa akses atau keluar', (
+    tester,
+  ) async {
+    final store = _TanpaAkses();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storeProvider.overrideWithValue(store)],
+        child: const BankApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Peran RW belum aktif.'), findsOneWidget);
+    expect(find.text('Periksa akses'), findsOneWidget);
+    expect(find.text('Halo, Ani!'), findsNothing);
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk ke akun Anda'), findsOneWidget);
+  });
 
   testWidgets('Google tetap memerlukan peran RW yang sah', (tester) async {
     final store = _GoogleUji();

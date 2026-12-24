@@ -93,7 +93,10 @@ class AccessGate extends ConsumerStatefulWidget {
 
 class _AccessGateState extends ConsumerState<AccessGate> {
   final email = TextEditingController(), password = TextEditingController();
+  final confirm = TextEditingController();
   final form = GlobalKey<FormState>();
+  bool registering = false;
+  String? notice;
   late final StreamSubscription<void> subscription;
   StreamSubscription<void>? googleSubscription;
   Data? profile;
@@ -105,16 +108,18 @@ class _AccessGateState extends ConsumerState<AccessGate> {
   void initState() {
     super.initState();
     subscription = store.signedOut.listen((_) {
-      if (!mounted || profile == null) return;
-      final previous = str(profile!['id']);
-      unawaited(clearDraft(previous).catchError((Object _) {}));
+      if (!mounted) return;
+      final previous = profile;
+      if (previous != null) {
+        unawaited(clearDraft(str(previous['id'])).catchError((Object _) {}));
+      }
       setState(() {
         profile = null;
         error = null;
       });
       ref.invalidate(readProvider);
     }, onError: (_) {});
-    if (store.googleEnabled) {
+    if (!store.demo) {
       googleSubscription = store.signedIn.listen(
         (_) {
           if (mounted && !busy && profile == null) {
@@ -124,7 +129,8 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         onError: (_) {
           if (mounted && profile == null) {
             setState(
-              () => error = 'Masuk dengan Google belum berhasil. Coba lagi.',
+              () => error =
+                  'Konfirmasi akun belum berhasil. Silakan masuk kembali.',
             );
           }
         },
@@ -137,11 +143,13 @@ class _AccessGateState extends ConsumerState<AccessGate> {
     setState(() {
       busy = true;
       error = null;
+      notice = null;
     });
     try {
       final result = await login();
       if (!mounted) return;
       password.clear();
+      confirm.clear();
       ref.invalidate(readProvider);
       setState(() => profile = result);
       final deepLink = kIsWeb && !consumedLink
@@ -160,27 +168,70 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => error = errorMessage(e));
+      if (mounted) {
+        if (store.accountEmail != null) {
+          password.clear();
+          confirm.clear();
+        }
+        setState(() => error = errorMessage(e));
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
+  void switchMode() {
+    final address = email.text;
+    form.currentState?.reset();
+    email.text = address;
+    password.clear();
+    confirm.clear();
+    setState(() {
+      registering = !registering;
+      hidePassword = true;
+      error = notice = null;
+    });
+  }
+
+  Future<Data?> submit() async {
+    if (!registering) return store.signIn(email.text, password.text);
+    final signedIn = await store.register(email.text, password.text);
+    if (!mounted) return null;
+    registering = false;
+    hidePassword = true;
+    if (signedIn) return store.restore();
+    notice =
+        'Cek kotak masuk dan spam di ${email.text.trim()}. Buka tautan konfirmasi di perangkat ini, lalu kembali ke aplikasi untuk masuk.';
+    return null;
+  }
+
   Future<void> startGoogle() async {
     try {
       password.clear();
-      setState(() => error = null);
+      confirm.clear();
+      setState(() {
+        error = notice = null;
+        busy = true;
+      });
       if (!await store.startGoogle()) {
         throw const BankError('Halaman masuk Google tidak bisa dibuka.');
       }
     } catch (e) {
       if (mounted) setState(() => error = errorMessage(e));
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+        if (store.accountEmail != null) await authenticate(store.restore);
+      }
     }
   }
 
   Future<void> signOut() async {
     final previous = profile;
     setState(() {
+      registering = false;
+      hidePassword = true;
+      notice = null;
       profile = null;
       busy = true;
       error = null;
@@ -204,6 +255,7 @@ class _AccessGateState extends ConsumerState<AccessGate> {
   void dispose() {
     subscription.cancel();
     googleSubscription?.cancel();
+    confirm.dispose();
     email.dispose();
     password.dispose();
     super.dispose();
@@ -217,6 +269,45 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         key: ValueKey(active['id']),
         profile: active,
         signOut: signOut,
+      );
+    }
+    final account = store.accountEmail;
+    if (account != null) {
+      return Scaffold(
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Align(alignment: Alignment.centerLeft, child: Brand()),
+                  const SizedBox(height: 32),
+                  Text(
+                    'Akun Anda',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(account),
+                  const SizedBox(height: 20),
+                  FeedbackLine(
+                    busy ? 'Memeriksa akses RW…' : error ?? 'Akun belum terhubung dengan data RW. Hubungi pengurus.',
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: busy ? null : () => authenticate(store.restore),
+                    child: const Text('Periksa akses'),
+                  ),
+                  TextButton(
+                    onPressed: busy ? null : signOut,
+                    child: const Text('Keluar'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       );
     }
     final simulation = store.demo;
@@ -236,7 +327,11 @@ class _AccessGateState extends ConsumerState<AccessGate> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              simulation ? 'Pilih peran' : 'Masuk ke akun Anda',
+              simulation
+                  ? 'Pilih peran'
+                  : registering
+                  ? 'Daftar akun'
+                  : 'Masuk ke akun Anda',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             if (simulation) const StatusPill('Simulasi', tone: 'menunggu'),
@@ -246,10 +341,16 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         Text(
           simulation
               ? 'Data contoh kembali ke awal saat aplikasi ditutup.'
-              : 'Gunakan email dan kata sandi yang diaktifkan pengurus RW XI.',
+              : registering
+              ? 'Gunakan email aktif. Pengurus akan menghubungkan akun dengan data RW.'
+              : 'Masuk untuk mengakses layanan Bank Sampah RW 11.',
           style: const TextStyle(color: muted),
         ),
         const SizedBox(height: 18),
+        if (notice != null) ...[
+          FeedbackLine(notice!),
+          const SizedBox(height: 14),
+        ],
         if (error != null) ...[
           FeedbackLine(error!, error: true),
           const SizedBox(height: 14),
@@ -305,7 +406,16 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                 TextFormField(
                   controller: password,
                   obscureText: hidePassword,
-                  validator: requiredText,
+                  validator: (value) => registering && (value?.length ?? 0) < 8
+                      ? 'Gunakan minimal 8 karakter.'
+                      : requiredText(value),
+                  onFieldSubmitted: (_) {
+                    if (!busy &&
+                        !registering &&
+                        form.currentState!.validate()) {
+                      authenticate(submit);
+                    }
+                  },
                   decoration: InputDecoration(
                     labelText: 'Kata sandi',
                     suffixIcon: IconButton(
@@ -320,30 +430,55 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                     ),
                   ),
                 ),
+                if (registering) ...[
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: confirm,
+                    obscureText: hidePassword,
+                    decoration: const InputDecoration(
+                      labelText: 'Ulangi kata sandi',
+                    ),
+                    validator: (value) => value != password.text
+                        ? 'Kata sandi tidak sama.'
+                        : requiredText(value),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 FilledButton(
                   onPressed: busy
                       ? null
                       : () {
                           if (form.currentState!.validate()) {
-                            authenticate(
-                              () => store.signIn(email.text, password.text),
-                            );
+                            authenticate(submit);
                           }
                         },
-                  child: Text(busy ? 'Memeriksa sesi…' : 'Masuk'),
+                  child: Text(
+                    busy
+                        ? 'Memproses…'
+                        : registering
+                        ? 'Buat akun'
+                        : 'Masuk',
+                  ),
                 ),
                 if (store.googleEnabled) ...[
                   const SizedBox(height: 10),
                   OutlinedButton(
                     onPressed: busy ? null : startGoogle,
-                    child: const Text('Masuk dengan Google'),
+                    child: Text(
+                      registering
+                          ? 'Daftar dengan Google'
+                          : 'Masuk dengan Google',
+                    ),
                   ),
                 ],
-                const SizedBox(height: 11),
-                const Text(
-                  'Untuk aktivasi atau pemulihan akun, hubungi pengurus RW XI.',
-                  style: TextStyle(color: muted, fontSize: 12),
+                const SizedBox(height: 6),
+                TextButton(
+                  onPressed: busy ? null : switchMode,
+                  child: Text(
+                    registering
+                        ? 'Sudah punya akun? Masuk'
+                        : 'Belum punya akun? Daftar',
+                  ),
                 ),
               ],
             ),

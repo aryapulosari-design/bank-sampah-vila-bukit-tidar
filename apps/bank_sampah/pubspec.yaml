@@ -45,6 +45,7 @@ dependencies:
   intl: ^0.20.3
   file_saver: ^0.7.0
   lucide_icons_flutter: ^4.0.5
+  http: 1.6.0
 
 dev_dependencies:
   flutter_test:

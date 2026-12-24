@@ -9,10 +9,15 @@ Future<String Function(String)> loadRustCore() async {
       : Platform.isMacOS
       ? 'libbank_sampah_core.dylib'
       : 'libbank_sampah_core.so';
+  final windowsLibrary = File(Platform.resolvedExecutable).parent.uri
+      .resolve(libraryName)
+      .toFilePath();
   final path = Platform.isAndroid
       ? libraryName
       : Platform.environment['BANK_CORE_LIBRARY'] ??
-            '${Directory.current.path}/build/rust/$libraryName';
+            (Platform.isWindows && File(windowsLibrary).existsSync()
+                ? windowsLibrary
+                : '${Directory.current.path}/build/rust/$libraryName');
   final library = DynamicLibrary.open(path);
   final allocate = library
       .lookupFunction<
