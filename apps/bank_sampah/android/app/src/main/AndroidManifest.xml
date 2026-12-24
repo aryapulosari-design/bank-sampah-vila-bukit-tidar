@@ -3,9 +3,12 @@
     <application
         android:label="@string/bank_app_label"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/rw11"
+        android:roundIcon="@mipmap/rw11">
         <activity
             android:name=".MainActivity"
+            android:icon="@mipmap/rw11"
+            android:roundIcon="@mipmap/rw11"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
