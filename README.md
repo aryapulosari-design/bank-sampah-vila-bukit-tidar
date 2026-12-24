@@ -1,6 +1,8 @@
-# Bank Sampah Klasik RW 11 · Android 1.0.2
+# Bank Sampah Klasik RW 11 · Android 1.0.3
 
-[Unduh APK untuk Android](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.2.apk) · [Periksa SHA-256](SHA256SUMS.txt)
+[Unduh APK untuk Android](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.3.apk) · [Periksa SHA-256](SHA256SUMS.txt)
+
+**Sudah memasang 1.0.2?** Unduh 1.0.3 dan pilih **Perbarui**. Tidak perlu menghapus aplikasi lama. Ikon rumah hijau dengan botol putih digunakan pada layar utama, ikon bulat dan layar pembuka. Jika ikon belum berubah, periksa versi di Info aplikasi, lalu coba buka dari daftar semua aplikasi.
 
 1. Masuk ke GitHub dengan akun yang memiliki akses ke repositori ini. Buka tautan di atas di peramban HP dan pasang berkas APK.
 2. Buka **Bank Sampah Klasik**. Jika versi **Lokal** masih terpasang, keduanya bisa dibedakan dari nama aplikasi.
@@ -12,4 +14,4 @@
 
 Aplikasi terhubung ke Supabase RW 11. Pendaftaran email aktif dan perlu konfirmasi. Login Google menunggu aktivasi penyedia OAuth di Supabase. Pengalihan tautan konfirmasi dan akses pembukuan masih perlu diuji menggunakan akun yang sah di HP.
 
-Sembilan pengujian Flutter lulus. Hasil ini mencakup formulir daftar, konfirmasi kata sandi, pembatasan akses, masuk dan keluar, serta sejumlah alur transaksi menggunakan data uji. Pemeriksaan statis Flutter lulus. Kode sumber tersedia di [94a49ff](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/commit/94a49ff).
+Sertifikat APK 1.0.3 cocok dengan versi 1.0.2. Ikon, izin internet, dan modul untuk tiga arsitektur Android sudah diperiksa di APK. Sembilan pengujian Flutter lulus sebelum pembaruan ikon. Hasil ini mencakup formulir daftar, konfirmasi kata sandi, pembatasan akses, masuk dan keluar, serta sejumlah alur transaksi menggunakan data uji. Pemeriksaan statis Flutter lulus. Kode sumber tersedia di [d4418d2](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/commit/d4418d2).
