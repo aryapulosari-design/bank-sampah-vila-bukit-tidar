@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bank_sampah/app/data.dart';
 import 'package:bank_sampah/app/demo.dart';
+import 'package:bank_sampah/app/cloud_practice.dart';
 import 'package:bank_sampah/app/rust_core.dart';
 import 'package:bank_sampah/app/theme.dart';
 import 'package:bank_sampah/features/anggota/resident.dart';
@@ -44,6 +45,13 @@ class _Pendaftaran extends _AkunUji {
 }
 
 class _TanpaAkses extends _AkunUji {
+  int writes = 0;
+  @override
+  Future<dynamic> rpc(String name, [Data args = const {}]) async {
+    writes++;
+    throw const BankError('Latihan mengakses buku RW');
+  }
+
   @override
   String? accountEmail = 'warga@example.test';
 
@@ -148,6 +156,73 @@ void main() {
     expect(find.textContaining('Rp'), findsNothing);
   });
   setUpAll(initializeRustCore);
+  test('latihan Supabase terpisah, harga terkunci dan setoran terbaca lintas peran', () async {
+    Data? doc;
+    var offline = false;
+    Future<CloudPractice> open() async {
+      final practice = CloudPractice(() async => doc, (
+        previous,
+        document,
+      ) async {
+        if (offline) throw const BankError('putus');
+        expect(previous, doc?['revisi']);
+        doc = document;
+      });
+      await practice.open();
+      return practice;
+    }
+
+    final a = await open();
+    await a.signIn('bendahara', '');
+    await a.rpc('simpan_harga', {
+      'material': 'kardus',
+      'harga': 2000,
+      'kunci': '1',
+    });
+    await a.signOut(a.profile);
+    await a.signIn('petugas', '');
+    expect(
+      (await a.read(query('katalog_timbang')))
+          .firstWhere((r) => r['id'] == 'kardus')['harga_setor'],
+      2000,
+    );
+    await expectLater(
+      a.rpc('simpan_harga', {'material': 'kardus', 'harga': 10, 'kunci': '2'}),
+      throwsA(isA<BankError>()),
+    );
+    final args = {
+      'kunci': '3',
+      'asal': 'perorangan',
+      'anggota': 'ani-1',
+      'baris': [
+        {'material': 'kardus', 'jumlah': '2.5', 'harga_setor': 2000},
+      ],
+    };
+    final proof = await a.rpc('catat_setoran', args);
+    final b = await open();
+    await b.signIn('petugas', '');
+    expect(await b.rpc('catat_setoran', args), proof);
+    await b.signOut(b.profile);
+    await b.signIn('bendahara', '');
+    await b.rpc('simpan_harga', {
+      'material': 'kardus',
+      'harga': 3000,
+      'kunci': '4',
+    });
+    final book = await b.read(query('buku:setoran'));
+    expect(book.where((d) => d['id'] == proof['id']).length, 1);
+    expect(nilaiSetoran(rows(book.first['baris'])), 'Nilai setoran Rp5.000');
+    offline = true;
+    await expectLater(
+      b.rpc('simpan_jadwal', {
+        'kunci': '5',
+        'lokasi': 'uji',
+        'status': 'terjadwal',
+      }),
+      throwsA(isA<BankError>()),
+    );
+    expect(b.schedules.where((s) => s['lokasi'] == 'uji'), isEmpty);
+  });
 
   testWidgets('daftar pada HP memeriksa sandi dan menunggu konfirmasi', (
     tester,
@@ -224,6 +299,31 @@ void main() {
       expect(find.text('Simulasi'), findsOneWidget);
       expect(find.text('Pilih peran'), findsNothing);
       if (role == 'Warga') expect(find.text('Halo, Ani!'), findsOneWidget);
+      if (role == 'Bendahara') {
+        await tester.tap(find.byTooltip('Buka navigasi'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Jadwal & berita'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Jadwal & berita'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tambah jadwal'));
+        await tester.pumpAndSettle();
+        final fields = find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextFormField),
+        );
+        await tester.enterText(fields.first, 'RW 11');
+        await tester.enterText(fields.last, 'jam 12.00');
+        await tester.tap(find.text('Simpan'));
+        await tester.pumpAndSettle();
+        expect(find.text('Atur jam di tombol WIB di bawah.'), findsOneWidget);
+        await tester.enterText(fields.last, 'Sekretariat');
+        await tester.tap(find.text('Simpan'));
+        await tester.pumpAndSettle();
+        expect(online.writes, 0);
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.text('RW 11'), findsOneWidget);
+      }
       expect(online.profile, isNull);
       await tester.tap(find.byTooltip('Kembali ke akun asli'));
       await tester.pumpAndSettle();
@@ -389,7 +489,7 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(BankApp)),
       );
-      container.invalidate(readProvider(query('material_publik')));
+      container.invalidate(readProvider(query('katalog_timbang')));
       await tester.pumpAndSettle();
       expect(
         find.textContaining('Permintaan belum terkonfirmasi'),
@@ -495,7 +595,7 @@ class _InterruptedDepositStore extends DemoStore {
 
   @override
   Future<List<Data>> read(Query query) async {
-    if (query.source == 'material_publik' && depositKeys.isNotEmpty) {
+    if (query.source == 'katalog_timbang' && depositKeys.isNotEmpty) {
       throw TimeoutException('Katalog belum merespons');
     }
     return super.read(query);

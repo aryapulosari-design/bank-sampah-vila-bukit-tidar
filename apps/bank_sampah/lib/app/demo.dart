@@ -232,7 +232,8 @@ class DemoStore extends BankStore {
     }
     final Iterable<Data> result = switch (source) {
       'jadwal_publik' => schedules.where((x) => x['status'] != 'draf'),
-      'material_publik' => catalog.where((x) => x['aktif'] == true),
+      'material_publik' ||
+      'katalog_timbang' => catalog.where((x) => x['aktif'] == true),
       'berita_publik' => news.where((x) => x['terbit'] == true),
       'laporan_publik' => reports.reversed.fold(<String, Data>{}, (latest, x) {
         latest.putIfAbsent(str(x['periode']), () => x);
@@ -323,7 +324,15 @@ class DemoStore extends BankStore {
         throw const BankError('Periksa jumlah dan pilihan material.');
       }
       final row = detail(m, qty);
-      if (!selling) return row;
+      if (!selling) {
+        if (e.containsKey('harga_setor') &&
+            e['harga_setor'] != m['harga_setor']) {
+          throw const BankError(
+            'Harga berubah. Muat ulang katalog dan periksa setoran.',
+          );
+        }
+        return {...row, 'harga_setor': m['harga_setor']};
+      }
       if (balance(m['id']) < milli(qty)) {
         throw const BankError('Stok berubah atau tidak mencukupi.');
       }
@@ -516,6 +525,14 @@ class DemoStore extends BankStore {
           'penerbit': profile!['nama'],
         };
         reports.add(result);
+      case 'simpan_harga':
+        final material = find(catalog, args['material']);
+        final price = args['harga'] as int;
+        if (material['aktif'] != true || price < 1 || price > 10000000) {
+          throw const BankError('Periksa harga dan status material.');
+        }
+        material['harga_setor'] = price;
+        result = material;
       case 'simpan_jadwal' || 'simpan_material' || 'simpan_berita':
         final list = switch (name) {
           'simpan_jadwal' => schedules,

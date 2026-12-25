@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/data.dart';
 import 'app/demo.dart';
+import 'app/cloud_practice.dart';
 import 'app/rust_core.dart';
 import 'app/shell.dart';
 import 'app/theme.dart';
@@ -196,12 +197,31 @@ class _AccessGateState extends ConsumerState<AccessGate> {
     }
   }
 
-  void openPractice() {
+  Future<void> openPractice() async {
     password.clear();
     confirm.clear();
-    Navigator.of(
+    final source = store;
+    DemoStore practice = DemoStore();
+    if (source is SupabaseStore && source.client.auth.currentUser != null) {
+      if (busy) return;
+      setState(() => busy = true);
+      try {
+        final cloud = CloudPractice.forAccount(source.client);
+        await cloud.open();
+        practice = cloud;
+      } catch (e) {
+        if (mounted) {
+          toast(context, 'Latihan Supabase gagal dibuka. ${errorMessage(e)}');
+        }
+        return;
+      } finally {
+        if (mounted) setState(() => busy = false);
+      }
+    }
+    if (!mounted) return;
+    await Navigator.of(
       context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const _PracticeSession()));
+    ).push(MaterialPageRoute<void>(builder: (_) => _PracticeSession(practice)));
   }
 
   Future<void> authenticate(Future<Data?> Function() login) async {
@@ -344,6 +364,7 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         key: ValueKey(active['id']),
         profile: active,
         simulation: store.demo,
+        practice: store.demo ? null : openPractice,
         signOut: signOut,
       );
     }
@@ -435,7 +456,9 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         const SizedBox(height: 8),
         Text(
           simulation
-              ? 'Data contoh kembali ke awal saat aplikasi ditutup.'
+              ? store is CloudPractice
+                    ? 'Latihan tersimpan di Supabase untuk akun ini. Keluar dari peran untuk berganti peran. Gunakan data fiktif.'
+                    : 'Latihan lokal hilang saat ditutup. Masuk dengan email untuk menyimpan latihan di Supabase.'
               : registering
               ? 'Gunakan email aktif. Pengurus akan menghubungkan akun dengan data RW.'
               : 'Masuk untuk mengakses layanan Bank Sampah RW 11.',
@@ -750,14 +773,15 @@ class _AccessGateState extends ConsumerState<AccessGate> {
 // A separate container and navigator keep every route, query and mutation
 // in the practice session away from the signed-in Supabase client.
 class _PracticeSession extends StatefulWidget {
-  const _PracticeSession();
+  const _PracticeSession(this.practice);
+  final DemoStore practice;
   @override
   State<_PracticeSession> createState() => _PracticeSessionState();
 }
 
 class _PracticeSessionState extends State<_PracticeSession> {
   late final container = ProviderContainer(
-    overrides: [storeProvider.overrideWithValue(DemoStore())],
+    overrides: [storeProvider.overrideWithValue(widget.practice)],
   );
 
   @override
@@ -781,7 +805,11 @@ class _PracticeSessionState extends State<_PracticeSession> {
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => Navigator.of(context).pop(),
               ),
-              title: const Text('Akun latihan'),
+              title: Text(
+                widget.practice is CloudPractice
+                    ? 'Latihan • Supabase'
+                    : 'Akun latihan',
+              ),
             ),
             body: const AccessGate(),
           ),

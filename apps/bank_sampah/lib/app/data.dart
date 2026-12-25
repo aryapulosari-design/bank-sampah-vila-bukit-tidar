@@ -195,6 +195,7 @@ class SupabaseStore extends BankStore {
   @override
   Future<List<Data>> read(Query query) async {
     final (source: source, filter: filter, start: start) = query;
+    if (source == 'katalog_timbang') return rows(await rpc(source));
     if (source.startsWith('buku:')) {
       return rows(
         await rpc('buku', {
@@ -262,6 +263,26 @@ String quantity(dynamic value) =>
     rustCore<String>('format', {'value': str(value)});
 
 String rupiah(dynamic value) => 'Rp${quantity(value ?? 0)}';
+String hargaLabel(Data row) => row['harga_setor'] == null
+    ? 'Harga setor belum ditetapkan'
+    : 'Harga setor ${rupiah(row['harga_setor'])}/${row['satuan']}';
+
+String nilaiSetoran(List<Data> detail) {
+  if (detail.isEmpty || detail.any((r) => r['harga_setor'] == null)) {
+    return 'Nilai belum lengkap • ada harga yang belum ditetapkan';
+  }
+  var total = BigInt.zero;
+  for (final row in detail) {
+    final weight = BigInt.from(
+      rustCore<int>('milli', {'value': str(row['jumlah'])}),
+    );
+    total +=
+        (weight * BigInt.parse(str(row['harga_setor'])) + BigInt.from(500)) ~/
+        BigInt.from(1000);
+  }
+  return 'Nilai setoran ${rupiah(total.toString())}';
+}
+
 String two(int n) => n.toString().padLeft(2, '0');
 
 const months = [

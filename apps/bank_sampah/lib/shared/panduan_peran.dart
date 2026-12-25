@@ -26,11 +26,11 @@ class PanduanPeran extends StatelessWidget {
         ),
         (
           'Petugas timbang • pencatat',
-          'Buka Setoran, pilih sesi yang ditugaskan dan pastikan identitas penyetor. Masukkan jenis serta berat bersih. Periksa ulang, simpan, lalu bagikan bukti. Jika keliru, buka Buku sesi dan ajukan koreksi beserta alasan.',
+          'Buka Setoran, pilih sesi yang ditugaskan dan pastikan identitas penyetor. Pilih jenis, cek harga dari bendahara, lalu masukkan berat bersih. Periksa ulang, simpan, lalu bagikan bukti. Jika keliru, buka Buku sesi dan ajukan koreksi beserta alasan.',
         ),
         (
           'Bendahara • pemeriksa',
-          'Cocokkan Buku setoran dengan Stok material. Tinjau pengajuan di Koreksi. Catat penyerahan ke pembeli dan pembayaran di Penjualan, lalu cocokkan dengan Laporan. Menu ini juga memuat katalog, jadwal dan berita.',
+          'Atur harga setor di Katalog material dan umumkan waktu timbang di Jadwal & berita. Bukti dari petugas masuk ke Buku setoran. Cocokkan dengan Stok material. Tinjau pengajuan di Koreksi. Catat penyerahan ke pembeli dan pembayaran di Penjualan, lalu cocokkan dengan Laporan. Menu ini juga memuat katalog, jadwal dan berita.',
         ),
       ]) ...[
         const SizedBox(height: 12),
@@ -43,7 +43,7 @@ class PanduanPeran extends StatelessWidget {
       ],
       const Divider(height: 24),
       const Text(
-        'Pengurus menghubungkan akun dengan peran RW. Memilih peran latihan hanya membuka data sementara di perangkat ini.',
+        'Pengurus menghubungkan akun dengan peran RW. Latihan terpisah dari buku RW. Setelah masuk, buka Latihan di menu untuk berlatih dengan data pribadi di Supabase.',
         style: TextStyle(fontSize: 12, color: muted, height: 1.5),
       ),
     ],

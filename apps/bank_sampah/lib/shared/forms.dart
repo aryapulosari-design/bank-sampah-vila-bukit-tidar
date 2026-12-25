@@ -140,9 +140,17 @@ class MaterialInputs extends StatelessWidget {
                         ? 'Masukkan jumlah positif (maks. ${match?['presisi'] ?? 3} desimal).'
                         : null,
                   );
-                  if (!selling) return weight;
+                  if (!selling) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        weight,
+                        if (match != null) Text(hargaLabel(match)),
+                      ],
+                    );
+                  }
                   final price = field(
-                    'Harga per satuan',
+                    'Harga jual per satuan',
                     entry.price,
                     keyboard: TextInputType.number,
                     validate: positiveMoney,
@@ -198,6 +206,7 @@ class WibPicker extends StatelessWidget {
         onPressed: () async {
           final value = await showDatePicker(
             context: context,
+            useRootNavigator: false,
             firstDate: DateTime(2020),
             lastDate: DateTime(2100),
             initialDate: date,
@@ -212,6 +221,7 @@ class WibPicker extends StatelessWidget {
           onPressed: () async {
             final value = await showTimePicker(
               context: context,
+              useRootNavigator: false,
               initialTime: time!,
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(context)
@@ -234,6 +244,7 @@ Future<Data?> editTransaction(
   String submit = 'Simpan',
 }) => showDialog<Data>(
   context: context,
+  useRootNavigator: false,
   barrierDismissible: false,
   builder: (context) => _TransactionDialog(
     title: title,

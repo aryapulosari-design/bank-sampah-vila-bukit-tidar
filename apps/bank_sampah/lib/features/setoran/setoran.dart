@@ -164,6 +164,7 @@ class _DepositPageState extends ConsumerState<DepositPage> {
     }
     final approved = await showDialog<bool>(
       context: context,
+      useRootNavigator: false,
       builder: (context) => AlertDialog(
         title: const Text('Periksa setoran'),
         content: SingleChildScrollView(
@@ -208,6 +209,9 @@ class _DepositPageState extends ConsumerState<DepositPage> {
             (e) => {
               'material': e.material,
               'jumlah': e.weight.text.trim().replaceAll(',', '.'),
+              'harga_setor': catalog.firstWhere(
+                (m) => m['id'] == e.material,
+              )['harga_setor'],
             },
           )
           .toList(),
@@ -231,8 +235,11 @@ class _DepositPageState extends ConsumerState<DepositPage> {
       if (!mounted) return;
       if (error is BankError ||
           error is PostgrestException &&
-              const ['PT400', 'PT403'].contains(error.code)) {
+              const ['PT400', 'PT403', 'PT409'].contains(error.code)) {
         pending = null;
+        if (error is PostgrestException && error.code == 'PT409') {
+          ref.invalidate(readProvider(query('katalog_timbang')));
+        }
         if (!store.demo) await keepDraft();
       }
       if (mounted) {
@@ -324,7 +331,7 @@ class _DepositPageState extends ConsumerState<DepositPage> {
             )
           else
             LoadRows(
-              query('material_publik'),
+              query('katalog_timbang'),
               builder: (catalog) => Form(
                 key: form,
                 child: Column(
@@ -518,12 +525,13 @@ class _DepositPageState extends ConsumerState<DepositPage> {
   }
 }
 
-class ReceiptDetails extends StatelessWidget {
+class ReceiptDetails extends ConsumerWidget {
   const ReceiptDetails(this.receipt, {super.key, this.canCorrect = false});
   final Data receipt;
   final bool canCorrect;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final simulation = ref.watch(storeProvider).demo;
     final detail = rows(receipt['baris']);
     final number = str(receipt['nomor_bukti']);
     return Panel(
@@ -560,7 +568,18 @@ class ReceiptDetails extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(
                 children: [
-                  Expanded(child: Text(str(row['material']))),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(str(row['material'])),
+                        Text(
+                          hargaLabel(row),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
                   Text(
                     '${quantity(row['jumlah'])} ${row['satuan']}',
                     style: const TextStyle(fontWeight: FontWeight.w800),
@@ -569,6 +588,13 @@ class ReceiptDetails extends StatelessWidget {
               ),
             ),
           const Divider(),
+          Text(
+            nilaiSetoran(detail),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const Text(
+            'Nilai acuan saat timbang. Penerimaan kas dicatat saat pembeli membayar.',
+          ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -577,11 +603,13 @@ class ReceiptDetails extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () async {
                   final text = [
+                    if (simulation) 'LATIHAN • Tidak berlaku sebagai bukti RW',
                     'Bukti Bank Sampah Klasik $number',
                     str(receipt['asal']),
                     dateLabel(receipt['waktu'], withTime: true),
                     for (final r in detail)
-                      '${r['material']}: ${quantity(r['jumlah'])} ${r['satuan']}',
+                      '${r['material']}: ${quantity(r['jumlah'])} ${r['satuan']} • ${hargaLabel(r)}',
+                    nilaiSetoran(detail),
                   ].join('\n');
                   try {
                     await SharePlus.instance.share(ShareParams(text: text));
@@ -671,6 +699,7 @@ Future<void> openReceipt(
   bool canCorrect = false,
 }) => showDialog<void>(
   context: context,
+  useRootNavigator: false,
   builder: (context) => Consumer(
     builder: (context, ref, _) => _ReceiptDialog(
       store: ref.watch(storeProvider),
@@ -727,14 +756,14 @@ class _ReceiptDialogState extends State<_ReceiptDialog> {
   );
 }
 
-class Donations extends StatefulWidget {
+class Donations extends ConsumerStatefulWidget {
   const Donations({super.key, this.resident = false, this.canCorrect = false});
   final bool resident, canCorrect;
   @override
-  State<Donations> createState() => _DonationsState();
+  ConsumerState<Donations> createState() => _DonationsState();
 }
 
-class _DonationsState extends State<Donations> {
+class _DonationsState extends ConsumerState<Donations> {
   String? month;
   int start = 0;
   @override
@@ -744,11 +773,24 @@ class _DonationsState extends State<Donations> {
         widget.resident ? 'Riwayat saya' : 'Buku setoran',
         widget.resident
             ? 'Bukti setoran yang terhubung ke nomor anggota Anda.'
-            : 'Cari bukti setoran perorangan dan kolektif dari kegiatan timbang.',
+            : 'Setoran petugas muncul di sini setelah disimpan. Buka nomor bukti untuk melihat berat dan harga saat timbang.',
         action: Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
+            IconButton(
+              tooltip: 'Perbarui buku setoran',
+              icon: const Icon(Icons.refresh),
+              onPressed: () => ref.invalidate(
+                readProvider(
+                  query(
+                    widget.resident ? 'riwayat_saya' : 'buku:setoran',
+                    filter: month,
+                    start: start,
+                  ),
+                ),
+              ),
+            ),
             if (month != null)
               TextButton(
                 onPressed: () => setState(() {

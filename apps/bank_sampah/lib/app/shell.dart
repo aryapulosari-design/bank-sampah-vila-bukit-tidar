@@ -21,8 +21,10 @@ class BankShell extends StatefulWidget {
     required this.profile,
     required this.signOut,
     this.simulation = false,
+    this.practice,
   });
   final bool simulation;
+  final VoidCallback? practice;
   final Data profile;
   final VoidCallback signOut;
   @override
@@ -199,6 +201,16 @@ class _BankShellState extends State<BankShell> {
                         },
                       ),
                     ),
+                  if (widget.practice != null)
+                    ListTile(
+                      leading: const Icon(Icons.school_outlined),
+                      title: const Text('Latihan'),
+                      subtitle: const Text('Terpisah dari buku RW'),
+                      onTap: () {
+                        if (drawer) Navigator.pop(context);
+                        widget.practice!();
+                      },
+                    ),
                   const PanduanPeran(),
                   const UpdateButton(),
                 ],
@@ -301,6 +313,12 @@ class _BankShellState extends State<BankShell> {
         titleSpacing: admin ? 0 : 16,
         title: const Brand(compact: true),
         actions: [
+          if (!admin && widget.practice != null)
+            IconButton(
+              tooltip: 'Latihan',
+              onPressed: widget.practice,
+              icon: const Icon(Icons.school_outlined),
+            ),
           if (environment != null)
             Padding(
               padding: const EdgeInsets.only(right: 12),

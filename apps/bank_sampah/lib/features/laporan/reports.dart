@@ -142,6 +142,7 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                         '${dateLabel(row['terbit'])} · ${row['penerbit']}${row['alasan_revisi'] == null ? '' : '\n${row['alasan_revisi']}'}',
                     onTap: () => showDialog<void>(
                       context: context,
+                      useRootNavigator: false,
                       builder: (context) => AlertDialog(
                         title: Text(
                           '${monthLabel(row['periode'])} · Revisi ${row['revisi']}',

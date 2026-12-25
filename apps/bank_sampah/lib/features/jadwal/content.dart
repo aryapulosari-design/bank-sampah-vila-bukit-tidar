@@ -20,7 +20,7 @@ class _ContentPageState extends State<ContentPage> {
     children: [
       const PageTitle(
         'Jadwal & berita',
-        'Kelola informasi yang tampil pada portal warga.',
+        'Bendahara memasukkan jadwal. Pilih Terjadwal agar warga dapat melihatnya. Draf hanya terlihat oleh bendahara.',
       ),
       const SizedBox(height: 13),
       Wrap(
@@ -51,7 +51,7 @@ class CatalogPage extends StatelessWidget {
     children: [
       PageTitle(
         'Katalog material',
-        'Tentukan satuan dan ketelitian timbang tiap material yang diterima.',
+        'Bendahara menetapkan harga setor per satuan. Ketuk material untuk mengaktifkannya, lalu pilih Atur harga. Harga jual ke pembeli dicatat di Penjualan.',
       ),
       SizedBox(height: 14),
       JenisRekap(),
@@ -131,6 +131,22 @@ class _ContentListState extends State<ContentList> {
                         },
                         onTap: () => edit(context, row),
                       ),
+                      if (kind == 'material' && row['aktif'] == true)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(hargaLabel(row)),
+                              TextButton.icon(
+                                onPressed: () => editPrice(context, row),
+                                icon: const Icon(Icons.sell_outlined, size: 16),
+                                label: const Text('Atur harga'),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   ],
                 ),
@@ -146,6 +162,43 @@ class _ContentListState extends State<ContentList> {
       ),
     ],
   );
+  Future<void> editPrice(BuildContext context, Data row) async {
+    final price = TextEditingController(text: str(row['harga_setor']));
+    final result = await editTransaction(
+      context,
+      title: 'Harga setor • ${row['nama']}',
+      operation: 'simpan_harga',
+      parts: (context, refresh) => (
+        fields: [
+          field(
+            'Rupiah per ${row['satuan']}',
+            price,
+            keyboard: TextInputType.number,
+            hint: 'Angka tanpa titik',
+            validate: (v) {
+              final amount = int.tryParse(str(v).trim()) ?? 0;
+              return amount < 1 || amount > 10000000
+                  ? 'Isi Rp1 sampai Rp10.000.000.'
+                  : null;
+            },
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Berlaku untuk setoran baru. Bukti lama tetap memakai harga saat ditimbang.',
+          ),
+        ],
+        values: () => {
+          'material': row['id'],
+          'harga': int.parse(price.text.trim()),
+        },
+        dispose: price.dispose,
+      ),
+    );
+    if (context.mounted && result != null) {
+      toast(context, 'Harga setor tersimpan.');
+    }
+  }
+
   Future<void> edit(BuildContext context, Data? row) async {
     final first = TextEditingController(
       text: str(
@@ -191,18 +244,26 @@ class _ContentListState extends State<ContentList> {
           const SizedBox(height: 8),
           field(
             kind == 'jadwal'
-                ? 'Kontak resmi'
+                ? 'Kontak resmi (opsional)'
                 : kind == 'berita'
                 ? 'Tautan situs RW'
                 : 'Satuan',
             second,
+            hint: kind == 'jadwal' ? 'Nama atau nomor pengurus' : null,
             maxLength: kind == 'jadwal'
                 ? 150
                 : kind == 'berita'
                 ? 400
                 : 20,
             validate: (v) {
-              if (kind == 'jadwal') return null;
+              if (kind == 'jadwal') {
+                return RegExp(
+                      r'^(?:(?:jam|pukul)\s*)?\d{1,2}[.:]\d{2}(?:\s*wib)?$',
+                      caseSensitive: false,
+                    ).hasMatch(str(v).trim())
+                    ? 'Atur jam di tombol WIB di bawah.'
+                    : null;
+              }
               if (kind == 'berita') {
                 final u = Uri.tryParse(str(v).trim());
                 if (u?.scheme != 'https' ||
@@ -217,6 +278,10 @@ class _ContentListState extends State<ContentList> {
           ),
           const SizedBox(height: 8),
           if (kind != 'material') ...[
+            if (kind == 'jadwal')
+              const Text(
+                'Ketuk tanggal dan jam WIB untuk mengatur waktu timbang.',
+              ),
             WibPicker(
               date: date,
               time: kind == 'jadwal' ? time : null,

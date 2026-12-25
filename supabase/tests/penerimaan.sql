@@ -21,7 +21,24 @@ insert into bank.material(id,nama,satuan,presisi) values
  ('50000000-0000-0000-0000-000000000003','Jelantah','liter',2);
 
 set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000004',true);
+insert into public.latihan_saya values (auth.uid(),gen_random_uuid(),'{"jadwal":[]}');
+select public.simpan_harga('50000000-0000-0000-0000-000000000003',2000,gen_random_uuid());
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+do $$
+begin
+  assert not exists (select from public.latihan_saya), 'Latihan akun lain bocor';
+  assert public.katalog_timbang() @> '[{"nama":"Jelantah","harga_setor":2000}]'::jsonb;
+  begin
+    perform public.simpan_harga('50000000-0000-0000-0000-000000000003',1,gen_random_uuid());
+    raise exception 'Petugas dapat mengubah harga';
+  exception when sqlstate 'PT403' then null; end;
+  begin
+    perform public.catat_setoran(gen_random_uuid(),'40000000-0000-0000-0000-000000000001','kolektif',null,
+      '20000000-0000-0000-0000-000000000001','[{"material":"50000000-0000-0000-0000-000000000003","jumlah":"2","harga_setor":1}]');
+    raise exception 'Harga kedaluwarsa diterima';
+  exception when sqlstate 'PT409' then null; end;
+end $$;
 do $$
 declare
  s constant uuid := '40000000-0000-0000-0000-000000000001';
@@ -47,6 +64,20 @@ begin
  assert (result->'baris'->0->>'jumlah')::numeric = 2.5, 'U-08: 2,5 liter';
  perform set_config('bank.bukti_uji',result->>'id',true);
 end $$;
+
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000004',true);
+do $$
+begin
+  assert (select count(*) from public.latihan_saya)=1;
+  perform public.buku(k,date_trunc('month',now())::date,0)
+    from unnest(array['setoran','penjualan','jadwal','berita','material','laporan','koreksi']) k;
+  perform public.simpan_jadwal(null,now(),'Depo RT 10','','draf',gen_random_uuid());
+  assert public.buku('jadwal',null,0) @> '[{"lokasi":"Depo RT 10","status":"draf"}]'::jsonb;
+  assert not exists (select from public.jadwal_publik where lokasi='Depo RT 10');
+  perform public.simpan_harga('50000000-0000-0000-0000-000000000003',2500,gen_random_uuid());
+  assert public.buku('setoran',null,0) @> '[{"baris":[{"material":"Jelantah","harga_setor":2000}]}]'::jsonb, 'Harga bukti berubah';
+end $$;
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
 
 do $$
 declare x text;

@@ -127,6 +127,7 @@ class _SalesPageState extends State<SalesPage> {
 
   void saleDetails(BuildContext context, Data sale) => showDialog<void>(
     context: context,
+    useRootNavigator: false,
     builder: (context) => AlertDialog(
       title: Text(str(sale['pembeli'])),
       content: SizedBox(
