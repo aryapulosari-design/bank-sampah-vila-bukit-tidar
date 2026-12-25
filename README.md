@@ -1,6 +1,6 @@
 # Bank Sampah Klasik RW XI Merjosari
 
-**[Unduh APK Android 1.0.7](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.7.apk)** · [SHA-256](SHA256SUMS.txt) · [Informasi versi](latest.json)
+**[Unduh APK Android 1.0.8](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.8.apk)** · [SHA-256](SHA256SUMS.txt) · [Informasi versi](latest.json)
 
 ## Pembaruan pertama
 
@@ -17,8 +17,10 @@ Aplikasi memeriksa versi baru saat dibuka dan saat kembali ke layar setelah enam
 
 Buka **Panduan peran** di bawah formulir masuk atau melalui menu akun. Warga memeriksa jadwal dan bukti pribadi. Petugas timbang mencatat hasil timbang dan mengajukan koreksi. Bendahara memeriksa koreksi, penjualan, pembayaran dan laporan. Menu yang tersedia mengikuti akses dari pengurus.
 
-**11 jenis sampah RW 11** memuat acuan dari lembar 27 Oktober 2026. Di layar **Akun Anda**, gulir ke bawah **Keluar** untuk melihatnya.
+**11 jenis sampah RW 11** sudah ada di Katalog material sebagai arsip. Bendahara perlu meninjau dan mengaktifkannya sebelum penimbangan.
 
 ## Status layanan
 
-Gunakan APK untuk uji internal. Pemeriksaan versi berjalan melalui GitHub dan terpisah dari Supabase. Login Google dan layanan data RW belum aktif pada pemeriksaan 24 Desember 2026. Jika email sudah dikonfirmasi, masuk dengan kata sandi semula. Jika sudah masuk namun belum mendapat akses RW, tidak perlu mendaftar lagi.
+Gunakan email terkonfirmasi. Login Google belum aktif. Peran Bendahara mengatur harga setor melalui **Katalog material** dan memasukkan jadwal melalui **Jadwal & berita**. Sesudah masuk, buka **Latihan** untuk memakai ruang Supabase pribadi yang terpisah dari buku RW. Tanpa login, latihan hanya tersimpan selama sesi lokal.
+
+[Panduan HP](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/blob/main/docs/PANDUAN-ANDROID-1.0.8.md) · [Hasil pengujian](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/blob/main/docs/QA-Android-1.0.8.md)
