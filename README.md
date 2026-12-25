@@ -1,6 +1,6 @@
 # Bank Sampah Klasik RW XI Merjosari
 
-**[Unduh APK Android 1.0.8](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.8.apk)** · [SHA-256](SHA256SUMS.txt) · [Informasi versi](latest.json)
+**[Unduh APK Android 1.0.9](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.9.apk)** · [SHA-256](SHA256SUMS.txt) · [Informasi versi](latest.json)
 
 ## Pembaruan pertama
 
@@ -21,6 +21,6 @@ Buka **Panduan peran** di bawah formulir masuk atau melalui menu akun. Warga mem
 
 ## Status layanan
 
-Gunakan email terkonfirmasi. Login Google belum aktif. Peran Bendahara mengatur harga setor melalui **Katalog material** dan memasukkan jadwal melalui **Jadwal & berita**. Sesudah masuk, buka **Latihan** untuk memakai ruang Supabase pribadi yang terpisah dari buku RW. Tanpa login, latihan hanya tersimpan selama sesi lokal.
+Gunakan email terkonfirmasi. Login Google belum aktif. Peran Bendahara mengatur harga setor melalui **Katalog material** dan memasukkan jadwal melalui **Jadwal & berita**. Sesudah masuk, buka **Latihan** untuk memakai ruang Supabase pribadi yang terpisah dari buku RW. Dari layar awal, isi email dan kata sandi lalu pilih **Masuk ke latihan Supabase**. Semua peran latihan menggunakan ruang yang sama dalam akun tersebut. Koneksi internet diperlukan.
 
-[Panduan HP](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/blob/main/docs/PANDUAN-ANDROID-1.0.8.md) · [Hasil pengujian](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/blob/main/docs/QA-Android-1.0.8.md)
+[Panduan HP](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/blob/main/docs/PANDUAN-ANDROID-1.0.8.md) · [Hasil pengujian](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/blob/main/docs/QA-Android-1.0.9.md)
