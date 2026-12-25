@@ -95,6 +95,79 @@ void main() {
       parallel.catalog.firstWhere((m) => m['id'] == 'kardus')['harga_setor'],
       2000,
     );
-    expect(methods, ['GET', 'POST', 'GET', 'PATCH', 'PATCH', 'GET', 'GET']);
+    expect(methods, [
+      'GET',
+      'POST',
+      'GET',
+      'PATCH',
+      'GET',
+      'GET',
+      'PATCH',
+      'PATCH',
+      'GET',
+      'GET',
+    ]);
   });
+
+  test(
+    'reset menghapus perubahan tiga peran tanpa menimpa revisi baru',
+    () async {
+      Data? saved;
+      CloudPractice device() =>
+          CloudPractice(() async => saved, (previous, doc) async {
+            if (previous != saved?['revisi']) throw const BankError('konflik');
+            saved = doc;
+          });
+      final a = device(), b = device();
+      await a.open();
+      await b.open();
+      await a.signIn('bendahara', '');
+      await a.rpc('simpan_jadwal', {
+        'kunci': 'u',
+        'lokasi': 'Hanya latihan',
+        'status': 'terjadwal',
+      });
+      await expectLater(a.resetPractice(), throwsA(isA<BankError>()));
+      await expectLater(b.resetPractice(), throwsA(isA<BankError>()));
+      await b.signIn('warga', '');
+      expect(b.schedules.first['lokasi'], 'Hanya latihan');
+      await a.signOut(a.profile);
+      await a.resetPractice();
+      await b.signOut(b.profile);
+      await b.signIn('petugas', '');
+      expect(b.schedules.any((s) => s['lokasi'] == 'Hanya latihan'), isFalse);
+      expect(b.requests, isEmpty);
+      expect(b.revision, a.revision);
+    },
+  );
+
+  test('kegagalan membuka ruang tidak membuat sesi lokal', () async {
+    final practice = CloudPractice(
+      () async => null,
+      (_, _) async => throw const BankError('Supabase tidak terjangkau'),
+    );
+    await expectLater(practice.signIn('warga', ''), throwsA(isA<BankError>()));
+    expect(practice.profile, isNull);
+    expect(practice.revision, isNull);
+  });
+
+  test(
+    'dua perangkat membuka latihan pertama bersamaan, data awal tetap satu',
+    () async {
+      Data? saved;
+      final first = CloudPractice(
+        () async => saved,
+        (_, doc) async => saved = doc,
+      );
+      await first.open();
+      var reads = 0;
+      final second = CloudPractice(
+        () async => reads++ == 0 ? null : saved,
+        (_, _) async => throw const BankError('sudah ada'),
+      );
+      await second.open();
+      expect(second.revision, first.revision);
+      expect(second.deposits, first.deposits);
+    },
+  );
 }

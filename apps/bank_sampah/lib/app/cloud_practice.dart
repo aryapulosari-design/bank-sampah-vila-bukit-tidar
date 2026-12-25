@@ -1,10 +1,23 @@
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'data.dart';
 import 'demo.dart';
+
+final practiceFactoryProvider = Provider<CloudPractice Function()>((ref) {
+  final source = ref.watch(storeProvider);
+  return () {
+    if (source is! SupabaseStore || source.client.auth.currentSession == null) {
+      throw const BankError(
+        'Masuk kembali dengan email untuk membuka latihan.',
+      );
+    }
+    return CloudPractice.forAccount(source.client);
+  };
+});
 
 // Only the caller's practice document can be read/written. No RW RPC is forwarded.
 class CloudPractice extends DemoStore {
@@ -82,18 +95,63 @@ class CloudPractice extends DemoStore {
   }
 
   Future<void> open() async {
-    final document = await load();
-    if (document != null) {
-      install(asData(document['isi']));
-      revision = document['revisi'] as String;
+    if (writing) throw const BankError('Tunggu penyimpanan latihan selesai.');
+    var document = await load();
+    if (document == null) {
+      if (revision != null) {
+        throw const BankError('Sesi latihan berubah. Masuk kembali.');
+      }
+      final initial = {'revisi': const Uuid().v4(), 'isi': snapshot()};
+      try {
+        await save(null, initial);
+        document = initial;
+      } catch (_) {
+        // A second device may already have created the owner's document.
+        document = await load();
+        if (document == null) rethrow;
+      }
+    }
+    install(asData(document['isi']));
+    revision = document['revisi'] as String;
+  }
+
+  @override
+  Future<Data> signIn(String email, String password) async {
+    await open();
+    return super.signIn(email, password);
+  }
+
+  Future<void> resetPractice() async {
+    final previous = revision;
+    if (writing || profile != null || previous == null) {
+      throw const BankError('Kembali ke pilihan peran sebelum mengatur ulang.');
+    }
+    writing = true;
+    try {
+      final clean = CloudPractice(load, save).snapshot();
+      final next = const Uuid().v4();
+      // The same revision check protects newer work on another device.
+      await save(previous, {'revisi': next, 'isi': clean});
+      install(clean);
+      revision = next;
+    } finally {
+      writing = false;
     }
   }
 
   @override
   Future<dynamic> rpc(String name, [Data args = const {}]) async {
     if (writing) throw const BankError('Tunggu penyimpanan latihan selesai.');
-    if (args['kunci'] == null || name == 'status_permintaan') {
+    if (const {
+      'cari_anggota',
+      'buka_bukti',
+      'status_permintaan',
+      'pratinjau_laporan',
+    }.contains(name)) {
       return super.rpc(name, args);
+    }
+    if (revision == null || args['kunci'] == null) {
+      throw const BankError('Buka kembali latihan sebelum menyimpan.');
     }
     writing = true;
     final before = snapshot();

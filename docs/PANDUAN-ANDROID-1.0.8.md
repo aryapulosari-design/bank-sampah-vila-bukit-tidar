@@ -1,4 +1,4 @@
-# Panduan operasional Android 1.0.8
+# Panduan operasional Android 1.0.9
 **Bank Sampah Klasik · RW XI Merjosari**
 Untuk bendahara, petugas timbang dan warga · 25 Desember 2026
 
@@ -6,7 +6,7 @@ Untuk bendahara, petugas timbang dan warga · 25 Desember 2026
 
 ## Mulai dari HP
 
-1. Pasang [APK 1.0.8](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.8.apk) di atas versi lama dan pilih **Perbarui**. Pada versi 1.0.7, gunakan **Cek pembaruan**. Tutup layar latihan lama sebelum memperbarui.
+1. Pasang [APK 1.0.9](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.9.apk) di atas versi lama dan pilih **Perbarui**. Pada versi 1.0.7 atau 1.0.8, gunakan **Cek pembaruan**. Tutup layar latihan lama sebelum memperbarui.
 2. Buka aplikasi. Jika masih berada di **Akun Anda**, ketuk **Periksa akses**. Jika diminta masuk, gunakan email terkonfirmasi dan kata sandi sendiri. Google belum diaktifkan. Jangan bagikan sandi, OTP, atau tautan verifikasi.
 3. Untuk akun baru, daftar dan buka tautan verifikasi terbaru di email. Setelah kembali ke aplikasi, masuk sekali lagi bila perlu. Verifikasi email membuktikan kepemilikan akun. Pengurus masih perlu mencocokkan identitas dan memberikan peran.
 4. Periksa nama dan peran sebelum bekerja. **Simulasi** menandai ruang latihan. Kembali ke akun asli sebelum mencatat kegiatan RW.
@@ -37,9 +37,17 @@ Untuk bendahara, petugas timbang dan warga · 25 Desember 2026
 
 ## Memeriksa alur tanpa mengubah buku RW
 
-Masuk dulu dengan email, lalu buka **☰ → Latihan** sebagai bendahara. Pada peran lain cari ikon topi pendidikan atau gunakan **Coba dengan akun latihan** jika peran belum aktif. Pastikan bagian atas bertuliskan **Latihan • Supabase**. Gunakan data fiktif. Pilih Bendahara untuk mengatur harga, tekan **Keluar** di dalam latihan, pilih Petugas timbang untuk menyimpan setoran, lalu kembali ke Bendahara dan cocokkan nomor bukti. Gunakan tombol kembali di bagian atas untuk kembali ke buku asli.
+Pada layar masuk, isi email dan kata sandi lalu pilih **Masuk ke latihan Supabase**. Jika sudah masuk, buka **☰ → Latihan** sebagai bendahara. Pada peran lain cari ikon topi pendidikan atau gunakan **Coba dengan akun latihan** jika peran belum aktif. Pastikan bagian atas bertuliskan **Latihan • Supabase**. Gunakan data fiktif. Pilih Bendahara untuk mengatur harga, tekan **Keluar** di dalam latihan, pilih Petugas timbang untuk menyimpan setoran, lalu kembali ke Bendahara dan cocokkan nomor bukti. Gunakan tombol kembali di bagian atas untuk kembali ke buku asli.
 
-Perubahan latihan tersimpan per akun setelah penyimpanan berhasil. Untuk melihat perubahan di perangkat kedua, buka ulang latihan memakai akun yang sama. Setiap orang memakai akun sendiri. Tanpa login, **Akun latihan** hanya berlaku selama sesi lokal. Jika jaringan terputus atau latihan berubah di perangkat lain, buka ulang latihan sebelum mencoba lagi.
+Perubahan latihan tersimpan per akun setelah penyimpanan berhasil. Untuk melihat perubahan di perangkat kedua, buka ulang latihan memakai akun yang sama. Setiap orang memakai akun sendiri. Semua peran memerlukan koneksi internet saat dibuka. Setiap kali memilih peran, aplikasi memuat perubahan terakhir dari Supabase. Data dari sesi lokal lama yang sudah ditutup tidak bisa dipulihkan. Jika jaringan terputus atau latihan berubah di perangkat lain, buka ulang latihan sebelum mencoba lagi.
+
+### Membersihkan latihan setelah presentasi
+
+1. Pastikan tulisan **Latihan • Supabase** masih terlihat. Tekan **Keluar** dari peran latihan agar kembali ke **Pilih peran**.
+2. Ketuk **Atur ulang latihan** di bawah pilihan peran. Pilih **Batal** untuk mempertahankan perubahan, atau **Ya, atur ulang** untuk mengembalikan ketiga peran ke data awal.
+3. Tunggu pesan **Latihan kembali ke data awal**. Buka ulang latihan pada perangkat lain. Jika muncul konflik, muat ulang sebelum memutuskan apakah perubahan terbaru juga boleh dihapus.
+
+Pengaturan ulang mengganti isi ruang latihan milik akun tersebut. Contoh bawaan tetap muncul. Akun login, data latihan akun lain dan buku RW tetap utuh. Berkas atau bukti yang sudah dibagikan di luar aplikasi tidak ikut terhapus. Gunakan nama dan transaksi fiktif selama presentasi.
 
 ## Jika ada masalah
 

@@ -197,28 +197,79 @@ class _AccessGateState extends ConsumerState<AccessGate> {
     }
   }
 
-  Future<void> openPractice() async {
-    password.clear();
-    confirm.clear();
-    final source = store;
-    DemoStore practice = DemoStore();
-    if (source is SupabaseStore && source.client.auth.currentUser != null) {
-      if (busy) return;
-      setState(() => busy = true);
-      try {
-        final cloud = CloudPractice.forAccount(source.client);
-        await cloud.open();
-        practice = cloud;
-      } catch (e) {
-        if (mounted) {
-          toast(context, 'Latihan Supabase gagal dibuka. ${errorMessage(e)}');
-        }
-        return;
-      } finally {
-        if (mounted) setState(() => busy = false);
+  Future<void> confirmPracticeReset(CloudPractice practice) async {
+    if (busy) return;
+    final reset = await showDialog<bool>(
+      context: context,
+      useRootNavigator: false,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Atur ulang latihan?'),
+        content: const Text(
+          'Semua perubahan latihan untuk ketiga peran di akun ini akan dihapus dari Supabase dan diganti dengan data awal. Perangkat lain akan melihatnya saat membuka ulang latihan. Buku RW dan akun login tetap utuh.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Ya, atur ulang'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || reset != true) return;
+    setState(() {
+      busy = true;
+      notice = error = null;
+    });
+    try {
+      await practice.resetPractice();
+      if (!mounted) return;
+      ref.invalidate(readProvider);
+      ref.invalidate(previewProvider);
+      notice = 'Latihan kembali ke data awal. Buku RW tetap utuh.';
+    } catch (e) {
+      error =
+          'Atur ulang belum terkonfirmasi. Buka kembali latihan. ${errorMessage(e)}';
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+        showFeedback();
       }
     }
-    if (!mounted) return;
+  }
+
+  Future<void> openPractice() async {
+    if (busy) return;
+    if (store.accountEmail == null) {
+      if (form.currentState?.validate() != true) {
+        setState(
+          () => error =
+              'Isi email dan kata sandi untuk masuk ke latihan Supabase.',
+        );
+        showFeedback();
+        return;
+      }
+      await authenticate(submit);
+      if (!mounted || store.accountEmail == null) return;
+    }
+    final account = store.accountEmail;
+    final CloudPractice practice;
+    setState(() => busy = true);
+    try {
+      practice = ref.read(practiceFactoryProvider)();
+      await practice.open();
+    } catch (e) {
+      if (mounted) {
+        toast(context, 'Latihan Supabase gagal dibuka. ${errorMessage(e)}');
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+    if (!mounted || store.accountEmail != account) return;
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => _PracticeSession(practice)));
@@ -513,9 +564,15 @@ class _AccessGateState extends ConsumerState<AccessGate> {
             ),
             const SizedBox(height: 8),
           ],
-        if (simulation)
-          const JenisRekap()
-        else
+        if (simulation) ...[
+          if (store case final CloudPractice practice)
+            TextButton.icon(
+              onPressed: busy ? null : () => confirmPracticeReset(practice),
+              icon: const Icon(Icons.restart_alt),
+              label: const Text('Atur ulang latihan'),
+            ),
+          const JenisRekap(),
+        ] else
           Form(
             key: form,
             child: Column(
@@ -652,11 +709,11 @@ class _AccessGateState extends ConsumerState<AccessGate> {
                   OutlinedButton.icon(
                     onPressed: busy ? null : openPractice,
                     icon: const Icon(LucideIcons.users, size: 18),
-                    label: const Text('Coba dengan akun latihan'),
+                    label: const Text('Masuk ke latihan Supabase'),
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Tiga peran dengan data contoh. Tidak mengubah data RW.',
+                    'Gunakan email dan kata sandi di atas. Ketiga peran berbagi satu ruang latihan pribadi, terpisah dari buku RW.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: muted, fontSize: 12),
                   ),
@@ -770,11 +827,10 @@ class _AccessGateState extends ConsumerState<AccessGate> {
   }
 }
 
-// A separate container and navigator keep every route, query and mutation
-// in the practice session away from the signed-in Supabase client.
+// Keep all practice routes and dialogs away from the operational RW store.
 class _PracticeSession extends StatefulWidget {
   const _PracticeSession(this.practice);
-  final DemoStore practice;
+  final CloudPractice practice;
   @override
   State<_PracticeSession> createState() => _PracticeSessionState();
 }
@@ -805,11 +861,7 @@ class _PracticeSessionState extends State<_PracticeSession> {
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => Navigator.of(context).pop(),
               ),
-              title: Text(
-                widget.practice is CloudPractice
-                    ? 'Latihan • Supabase'
-                    : 'Akun latihan',
-              ),
+              title: const Text('Latihan • Supabase'),
             ),
             body: const AccessGate(),
           ),

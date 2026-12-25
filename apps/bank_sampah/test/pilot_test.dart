@@ -25,6 +25,11 @@ class _AkunUji extends DemoStore {
   }
 }
 
+class _AkunLatihan extends _AkunUji {
+  @override
+  String? get accountEmail => profile == null ? null : 'warga@example.test';
+}
+
 class _Pendaftaran extends _AkunUji {
   String? registered;
   String? resent;
@@ -156,6 +161,40 @@ void main() {
     expect(find.textContaining('Rp'), findsNothing);
   });
   setUpAll(initializeRustCore);
+  testWidgets('masuk ke latihan dari formulir email memuat ruang pribadi', (
+    tester,
+  ) async {
+    final account = _AkunLatihan();
+    Data? document;
+    final cloud = CloudPractice(() async => document, (previous, next) async {
+      document = next;
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storeProvider.overrideWithValue(account),
+          practiceFactoryProvider.overrideWithValue(() => cloud),
+        ],
+        child: const BankApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.first, 'warga@example.test');
+    await tester.enterText(fields.last, 'uji-lokal');
+    final action = find.text('Masuk ke latihan Supabase');
+    await tester.ensureVisible(action);
+    await tester.pumpAndSettle();
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(find.text('Latihan • Supabase'), findsOneWidget);
+    expect(find.text('Pilih peran'), findsOneWidget);
+    expect(document?['revisi'], isNotNull);
+    await tester.tap(find.byTooltip('Kembali ke akun asli'));
+    await tester.pumpAndSettle();
+    expect(find.text('Halo, Ani!'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
   test('latihan Supabase terpisah, harga terkunci dan setoran terbaca lintas peran', () async {
     Data? doc;
     var offline = false;
@@ -212,6 +251,18 @@ void main() {
     final book = await b.read(query('buku:setoran'));
     expect(book.where((d) => d['id'] == proof['id']).length, 1);
     expect(nilaiSetoran(rows(book.first['baris'])), 'Nilai setoran Rp5.000');
+    await b.rpc('simpan_jadwal', {
+      'kunci': '6',
+      'lokasi': 'Depo latihan bersama',
+      'status': 'terjadwal',
+    });
+    await a.signOut(a.profile);
+    await a.signIn('warga', '');
+    expect(
+      (await a.read(query('jadwal_publik'))).first['lokasi'],
+      'Depo latihan bersama',
+    );
+    expect((await a.read(query('riwayat_saya'))).first['id'], proof['id']);
     offline = true;
     await expectLater(
       b.rpc('simpan_jadwal', {
@@ -282,9 +333,18 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final online = _TanpaAkses();
+      Data? doc;
+      CloudPractice createPractice() =>
+          CloudPractice(() async => doc, (previous, document) async {
+            expect(previous, doc?['revisi']);
+            doc = document;
+          });
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [storeProvider.overrideWithValue(online)],
+          overrides: [
+            storeProvider.overrideWithValue(online),
+            practiceFactoryProvider.overrideWithValue(createPractice),
+          ],
           child: const BankApp(),
         ),
       );
@@ -297,6 +357,8 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.text('Simulasi'), findsOneWidget);
+      expect(find.text('Latihan • Supabase'), findsOneWidget);
+      expect(doc?['revisi'], isNotNull);
       expect(find.text('Pilih peran'), findsNothing);
       if (role == 'Warga') expect(find.text('Halo, Ani!'), findsOneWidget);
       if (role == 'Bendahara') {
@@ -321,8 +383,35 @@ void main() {
         await tester.tap(find.text('Simpan'));
         await tester.pumpAndSettle();
         expect(online.writes, 0);
+        expect(doc!['isi']['jadwal'][0]['lokasi'], 'RW 11');
         expect(find.byType(AlertDialog), findsNothing);
         expect(find.text('RW 11'), findsOneWidget);
+        // Let the save snackbar clear the bottom of the drawer on 360px screens.
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Buka navigasi'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Keluar'));
+        await tester.pumpAndSettle();
+        for (final choice in ['Batal', 'Ya, atur ulang']) {
+          final reset = find.text('Atur ulang latihan');
+          await tester.ensureVisible(reset);
+          await tester.pumpAndSettle();
+          await tester.tap(reset);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(choice));
+          await tester.pumpAndSettle();
+          final saved = rows(doc!['isi']['jadwal']);
+          expect(
+            saved.any((row) => row['lokasi'] == 'RW 11'),
+            choice == 'Batal',
+          );
+          expect(online.writes, 0);
+        }
+        expect(
+          find.text('Latihan kembali ke data awal. Buku RW tetap utuh.'),
+          findsOneWidget,
+        );
       }
       expect(online.profile, isNull);
       await tester.tap(find.byTooltip('Kembali ke akun asli'));
@@ -406,6 +495,12 @@ void main() {
     expect(find.text('Pilih peran'), findsNothing);
     expect(find.text('Masuk dengan Google'), findsNothing);
     expect(tester.widget<TextField>(fields.last).obscureText, isTrue);
+    await tekan('Masuk ke latihan Supabase');
+    expect(find.text('Pilih peran'), findsNothing);
+    expect(
+      find.text('Isi email dan kata sandi untuk masuk ke latihan Supabase.'),
+      findsOneWidget,
+    );
     await tekan('Masuk');
     expect(find.text('Masukkan alamat email.'), findsOneWidget);
     await tester.enterText(fields.first, 'warga@example.test');
