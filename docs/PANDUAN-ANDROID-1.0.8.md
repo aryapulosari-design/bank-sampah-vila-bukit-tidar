@@ -1,4 +1,4 @@
-# Panduan operasional Android 1.0.9
+# Panduan operasional Android 1.0.10
 **Bank Sampah Klasik · RW XI Merjosari**
 Untuk bendahara, petugas timbang dan warga · 25 Desember 2026
 
@@ -6,7 +6,7 @@ Untuk bendahara, petugas timbang dan warga · 25 Desember 2026
 
 ## Mulai dari HP
 
-1. Pasang [APK 1.0.9](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.9.apk) di atas versi lama dan pilih **Perbarui**. Pada versi 1.0.7 atau 1.0.8, gunakan **Cek pembaruan**. Tutup layar latihan lama sebelum memperbarui.
+1. Pasang [APK 1.0.10](https://github.com/aryapulosari-design/bank-sampah-vila-bukit-tidar/raw/refs/heads/android-rw11/Bank-Sampah-RW11-1.0.10.apk) di atas versi lama dan pilih **Perbarui**. Mulai versi 1.0.7, gunakan **Cek pembaruan**. Tutup layar latihan lama sebelum memperbarui.
 2. Buka aplikasi. Jika masih berada di **Akun Anda**, ketuk **Periksa akses**. Jika diminta masuk, gunakan email terkonfirmasi dan kata sandi sendiri. Google belum diaktifkan. Jangan bagikan sandi, OTP, atau tautan verifikasi.
 3. Untuk akun baru, daftar dan buka tautan verifikasi terbaru di email. Setelah kembali ke aplikasi, masuk sekali lagi bila perlu. Verifikasi email membuktikan kepemilikan akun. Pengurus masih perlu mencocokkan identitas dan memberikan peran.
 4. Periksa nama dan peran sebelum bekerja. **Simulasi** menandai ruang latihan. Kembali ke akun asli sebelum mencatat kegiatan RW.
@@ -35,7 +35,11 @@ Untuk bendahara, petugas timbang dan warga · 25 Desember 2026
 4. Jika ada salah timbang, petugas membuka bukti di **Buku sesi**, mengajukan perubahan beserta alasan, lalu bendahara memeriksa **Koreksi**. Jangan membuat setoran kedua untuk menutup kesalahan.
 5. **Penjualan** mencatat harga jual ke pengepul saat barang diserahkan. Catat pembayaran hanya setelah uang diterima. Periksa sisa tagihan dan stok, lalu tinjau **Laporan** sebelum diterbitkan. Nilai acuan setoran tidak otomatis menjadi penerimaan kas atau saldo tabungan.
 
-## Memeriksa alur tanpa mengubah buku RW
+## Presentasi dari satu atau beberapa HP
+
+Pilih **Buka Demo** tanpa mengisi email. Setiap HP mempunyai ruang sendiri. Untuk berbagi, pilih **Salin kode demo** di layar pilihan peran. Peserta lain memilih **Gabung dengan kode demo** pada layar masuk, lalu menempelkan kode. Perangkat yang bergabung tetap memiliki ruang sendiri saat memilih **Buka Demo** lagi. [Lihat langkah presentasi dan batas akses](QA-Android-1.0.10.md).
+
+## Latihan pribadi dengan email
 
 Pada layar masuk, isi email dan kata sandi lalu pilih **Masuk ke latihan Supabase**. Jika sudah masuk, buka **☰ → Latihan** sebagai bendahara. Pada peran lain cari ikon topi pendidikan atau gunakan **Coba dengan akun latihan** jika peran belum aktif. Pastikan bagian atas bertuliskan **Latihan • Supabase**. Gunakan data fiktif. Pilih Bendahara untuk mengatur harga, tekan **Keluar** di dalam latihan, pilih Petugas timbang untuk menyimpan setoran, lalu kembali ke Bendahara dan cocokkan nomor bukti. Gunakan tombol kembali di bagian atas untuk kembali ke buku asli.
 

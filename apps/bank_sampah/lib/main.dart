@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show appFlavor;
+import 'package:flutter/services.dart' show appFlavor, Clipboard, ClipboardData;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -204,8 +204,10 @@ class _AccessGateState extends ConsumerState<AccessGate> {
       useRootNavigator: false,
       builder: (dialog) => AlertDialog(
         title: const Text('Atur ulang latihan?'),
-        content: const Text(
-          'Semua perubahan latihan untuk ketiga peran di akun ini akan dihapus dari Supabase dan diganti dengan data awal. Perangkat lain akan melihatnya saat membuka ulang latihan. Buku RW dan akun login tetap utuh.',
+        content: Text(
+          practice.guestCode != null
+              ? 'Perubahan ketiga peran di ruang demo ini akan diganti dengan data awal untuk semua peserta yang memakai kode yang sama. Buku RW tetap utuh.'
+              : 'Semua perubahan latihan untuk ketiga peran di akun ini akan dihapus dari Supabase dan diganti dengan data awal. Perangkat lain akan melihatnya saat membuka ulang latihan. Buku RW dan akun login tetap utuh.',
         ),
         actions: [
           TextButton(
@@ -238,6 +240,75 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         setState(() => busy = false);
         showFeedback();
       }
+    }
+  }
+
+  Future<void> openGuest({bool join = false}) async {
+    if (busy) return;
+    String? invite;
+    if (join) {
+      var code = '';
+      final key = GlobalKey<FormState>();
+      invite = await showDialog<String>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Gabung demo'),
+          content: Form(
+            key: key,
+            child: TextFormField(
+              decoration: const InputDecoration(
+                labelText: 'Kode demo',
+                hintText: 'Tempel kode dari teman',
+              ),
+              autofocus: true,
+              onChanged: (value) => code = value.trim().toLowerCase(),
+              validator: (_) =>
+                  RegExp(
+                    r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+                  ).hasMatch(code)
+                  ? null
+                  : 'Periksa kode dari pembuat demo.',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (key.currentState!.validate()) Navigator.pop(dialog, code);
+              },
+              child: const Text('Gabung'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || invite == null) return;
+    }
+    password.clear();
+    confirm.clear();
+    setState(() {
+      busy = true;
+      error = notice = null;
+    });
+    final CloudPractice practice;
+    try {
+      practice = await ref.read(guestFactoryProvider)(invite);
+      await practice.open();
+    } catch (e) {
+      if (mounted) {
+        error = 'Demo belum terbuka. ${errorMessage(e)}';
+        showFeedback();
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+    if (mounted) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => _PracticeSession(practice)),
+      );
     }
   }
 
@@ -478,6 +549,9 @@ class _AccessGateState extends ConsumerState<AccessGate> {
       );
     }
     final simulation = store.demo;
+    final guest = store is CloudPractice
+        ? (store as CloudPractice).guestCode
+        : null;
     final wide = MediaQuery.sizeOf(context).width >= 860;
     final login = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -506,7 +580,9 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         ),
         const SizedBox(height: 8),
         Text(
-          simulation
+          guest != null
+              ? 'Gunakan data fiktif. Ketiga peran terhubung selama 24 jam sejak simpan terakhir. Pilih Keluar untuk berganti peran.'
+              : simulation
               ? store is CloudPractice
                     ? 'Latihan tersimpan di Supabase untuk akun ini. Keluar dari peran untuk berganti peran. Gunakan data fiktif.'
                     : 'Latihan lokal hilang saat ditutup. Masuk dengan email untuk menyimpan latihan di Supabase.'
@@ -523,6 +599,24 @@ class _AccessGateState extends ConsumerState<AccessGate> {
         if (error != null) ...[
           FeedbackLine(error!, error: true),
           const SizedBox(height: 14),
+        ],
+        if (!simulation && !registering) ...[
+          FilledButton.tonalIcon(
+            onPressed: busy ? null : () => openGuest(),
+            icon: const Icon(Icons.play_circle_outline),
+            label: const Text('Buka Demo'),
+          ),
+          const Text(
+            'Tanpa login • 3 peran terhubung ke Supabase',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: muted),
+          ),
+          TextButton(
+            onPressed: busy ? null : () => openGuest(join: true),
+            child: const Text('Gabung dengan kode demo'),
+          ),
+          const Divider(),
+          const SizedBox(height: 12),
         ],
         if (simulation && Navigator.of(context).canPop())
           TextButton.icon(
@@ -565,6 +659,25 @@ class _AccessGateState extends ConsumerState<AccessGate> {
             const SizedBox(height: 8),
           ],
         if (simulation) ...[
+          if (guest != null) ...[
+            OutlinedButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: guest));
+                if (context.mounted) {
+                  toast(
+                    context,
+                    'Kode demo disalin. Bagikan hanya kepada peserta.',
+                  );
+                }
+              },
+              icon: const Icon(Icons.copy),
+              label: const Text('Salin kode demo'),
+            ),
+            const Text(
+              'Siapa pun dengan kode ini dapat melihat, mengubah dan mengatur ulang demo bersama. Jangan bagikan ke publik.',
+              style: TextStyle(fontSize: 12, color: muted),
+            ),
+          ],
           if (store case final CloudPractice practice)
             TextButton.icon(
               onPressed: busy ? null : () => confirmPracticeReset(practice),
@@ -840,6 +953,23 @@ class _PracticeSessionState extends State<_PracticeSession> {
     overrides: [storeProvider.overrideWithValue(widget.practice)],
   );
 
+  bool refreshing = false;
+  Future<void> reloadDemo() async {
+    if (refreshing) return;
+    setState(() => refreshing = true);
+    try {
+      await widget.practice.open();
+      if (!mounted) return;
+      container.invalidate(readProvider);
+      container.invalidate(previewProvider);
+      toast(context, 'Data demo sudah diperbarui.');
+    } catch (e) {
+      if (mounted) toast(context, errorMessage(e));
+    } finally {
+      if (mounted) setState(() => refreshing = false);
+    }
+  }
+
   @override
   void dispose() {
     container.dispose();
@@ -861,7 +991,19 @@ class _PracticeSessionState extends State<_PracticeSession> {
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => Navigator.of(context).pop(),
               ),
-              title: const Text('Latihan • Supabase'),
+              title: Text(
+                widget.practice.guestCode == null
+                    ? 'Latihan • Supabase'
+                    : 'Demo • Supabase',
+              ),
+              actions: [
+                if (widget.practice.guestCode != null)
+                  IconButton(
+                    tooltip: 'Muat ulang demo',
+                    onPressed: refreshing ? null : reloadDemo,
+                    icon: const Icon(Icons.refresh),
+                  ),
+              ],
             ),
             body: const AccessGate(),
           ),

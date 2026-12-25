@@ -161,6 +161,77 @@ void main() {
     expect(find.textContaining('Rp'), findsNothing);
   });
   setUpAll(initializeRustCore);
+  testWidgets('demo tamu tanpa email, gabung lewat kode dan muat ulang di HP', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 800);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const code = '4bd54537-053f-4e1a-8e8d-8fb4efe381bf';
+    final account = _AkunUji();
+    Data? state;
+    var reads = 0;
+    final invites = <String?>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storeProvider.overrideWithValue(account),
+          guestFactoryProvider.overrideWithValue((invite) async {
+            invites.add(invite);
+            return CloudPractice(
+              () async {
+                reads++;
+                return state;
+              },
+              (previous, doc) async {
+                state = doc;
+              },
+              guestCode: code,
+              joining: invite != null,
+            );
+          }),
+        ],
+        child: const BankApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tap(String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Buka Demo').hitTestable(), findsOneWidget);
+    await tap('Buka Demo');
+    expect(find.text('Demo • Supabase'), findsOneWidget);
+    expect(find.text('Salin kode demo'), findsOneWidget);
+    expect(account.profile, isNull);
+    await tap('Petugas timbang');
+    final before = reads;
+    await tester.tap(find.byTooltip('Muat ulang demo'));
+    await tester.pumpAndSettle();
+    expect(reads, greaterThan(before));
+    await tester.tap(find.byTooltip('Kembali ke akun asli'));
+    await tester.pumpAndSettle();
+    await tap('Gabung dengan kode demo');
+    await tap('Gabung');
+    expect(find.text('Periksa kode dari pembuat demo.'), findsOneWidget);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      code,
+    );
+    await tap('Gabung');
+    expect(invites, [null, code]);
+    await tap('Bendahara');
+    expect(find.text('Ringkasan operasional'), findsOneWidget);
+    expect(account.profile, isNull);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('masuk ke latihan dari formulir email memuat ruang pribadi', (
     tester,
   ) async {

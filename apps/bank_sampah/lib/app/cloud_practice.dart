@@ -1,11 +1,29 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'data.dart';
 import 'demo.dart';
+
+final guestFactoryProvider = Provider<Future<CloudPractice> Function(String?)>((
+  ref,
+) {
+  final source = ref.watch(storeProvider);
+  return (invite) async {
+    if (source is! SupabaseStore) {
+      throw const BankError('Koneksi demo belum tersedia.');
+    }
+    const deviceKey = 'rw11.guest.room.v1';
+    final prefs = SharedPreferencesAsync();
+    final code =
+        invite ?? await prefs.getString(deviceKey) ?? const Uuid().v4();
+    if (invite == null) await prefs.setString(deviceKey, code);
+    return CloudPractice.guest(source.client, code, joining: invite != null);
+  };
+});
 
 final practiceFactoryProvider = Provider<CloudPractice Function()>((ref) {
   final source = ref.watch(storeProvider);
@@ -21,11 +39,45 @@ final practiceFactoryProvider = Provider<CloudPractice Function()>((ref) {
 
 // Only the caller's practice document can be read/written. No RW RPC is forwarded.
 class CloudPractice extends DemoStore {
-  CloudPractice(this.load, this.save);
+  CloudPractice(this.load, this.save, {this.guestCode, this.joining = false});
+  final String? guestCode;
+  final bool joining;
   final Future<Data?> Function() load;
   final Future<void> Function(String? previous, Data document) save;
   String? revision;
   bool writing = false;
+
+  factory CloudPractice.guest(
+    SupabaseClient client,
+    String code, {
+    required bool joining,
+  }) {
+    Future<dynamic> call(String? previous, Data? doc) async => await client
+        .rpc(
+          'ruang_demo',
+          params: {
+            'kode': code,
+            'sebelumnya': previous,
+            'berikutnya': doc?['revisi'],
+            'dokumen': doc?['isi'],
+          },
+        )
+        .timeout(const Duration(seconds: 15));
+    return CloudPractice(
+      () async {
+        final response = await call(null, null);
+        return response == null ? null : asData(response);
+      },
+      (previous, document) async {
+        final saved = asData(await call(previous, document));
+        if (saved['revisi'] != document['revisi']) {
+          throw const BankError('Simpan demo belum terkonfirmasi.');
+        }
+      },
+      guestCode: code,
+      joining: joining,
+    );
+  }
 
   factory CloudPractice.forAccount(SupabaseClient client) {
     final owner = client.auth.currentUser!.id;
@@ -96,8 +148,17 @@ class CloudPractice extends DemoStore {
 
   Future<void> open() async {
     if (writing) throw const BankError('Tunggu penyimpanan latihan selesai.');
+    final before = revision;
     var document = await load();
+    if (writing || before != revision) {
+      throw const BankError('Data berubah. Muat ulang kembali.');
+    }
     if (document == null) {
+      if (joining || (guestCode != null && revision != null)) {
+        throw const BankError(
+          'Kode demo tidak ditemukan atau sudah kedaluwarsa.',
+        );
+      }
       if (revision != null) {
         throw const BankError('Sesi latihan berubah. Masuk kembali.');
       }
@@ -167,6 +228,10 @@ class CloudPractice extends DemoStore {
         if (remote?['revisi'] != next) {
           if (e is PostgrestException && e.code == '23514') {
             throw const BankError('Ruang latihan penuh. Hubungi pengurus.');
+          }
+          if (e is PostgrestException &&
+              const {'PT400', 'PT409'}.contains(e.code)) {
+            throw BankError(e.message);
           }
           throw const BankError(
             'Latihan belum tersimpan. Buka kembali latihan untuk memuat versi terbaru.',

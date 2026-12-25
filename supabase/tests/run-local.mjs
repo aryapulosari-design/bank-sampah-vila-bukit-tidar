@@ -35,6 +35,8 @@ try {
   await db.exec('rollback');
   console.log('Lulus: dua kali impor, 11 jenis unik, Kardus tetap aktif, tanpa setoran.');
   await db.exec(await read('penerimaan.sql'));
+  await db.exec(await read('ruang_demo.sql'));
+  console.log('Lulus: ruang tamu terpisah, kode bersama, revisi, ukuran, dan atur ulang.');
   console.log('Lulus: akses bukti, idempotensi, penjualan, pembayaran WIB, koreksi, privasi portal, desimal, dan nama serupa.');
 } catch (error) {
   console.error([error.message, error.code, error.detail, error.where].filter(Boolean).join('\n'));
